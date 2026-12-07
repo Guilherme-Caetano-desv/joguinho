@@ -1,0 +1,4099 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHOOTING IS WAR // DOOM (1993) + SURVIVAL HORROR EDITION</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
+  html, body {
+    background: #050405;
+    color: #e6dfd5;
+    font-family: 'Courier New', Consolas, monospace;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+  }
+  canvas#screen {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: crosshair;
+  }
+  .hud-fs-btn {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 15;
+    background: rgba(20, 18, 22, 0.85);
+    color: #ffdf6e;
+    border: 1px solid #8c6d32;
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+  }
+  .hud-fs-btn:hover { background: #362e38; border-color: #ffdf6e; }
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(28, 10, 10, 0.78), rgba(4, 3, 5, 0.90));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    padding: 12px;
+  }
+  .panel {
+    width: min(780px, 96vw);
+    max-height: 95vh;
+    overflow-y: auto;
+    background: rgba(23, 21, 23, 0.95);
+    border: 3px solid #9e2a22;
+    box-shadow: 0 0 46px rgba(220, 35, 25, 0.38), inset 0 0 24px rgba(0, 0, 0, 0.92);
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .badge {
+    display: inline-block;
+    background: #9e2a22;
+    color: #ffe399;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    padding: 3px 10px;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: clamp(24px, 4.8vw, 42px);
+    color: #ff3b30;
+    text-shadow: 3px 3px 0 #380606, 0 0 20px rgba(255, 50, 30, 0.6);
+    letter-spacing: 3px;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    color: #c4bcb0;
+    font-size: 11.5px;
+    margin-bottom: 11px;
+    line-height: 1.42;
+  }
+  .setup-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+    text-align: left;
+  }
+  label {
+    display: block;
+    font-size: 10px;
+    color: #ffcf6e;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    font-weight: bold;
+  }
+  select {
+    width: 100%;
+    padding: 7px 8px;
+    background: #221e20;
+    color: #fff;
+    border: 2px solid #63575b;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  select:focus { outline: none; border-color: #ff4538; }
+  .controls-box {
+    background: #0c0b0c;
+    border: 1px solid #3f3336;
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+    text-align: left;
+    font-size: 10.5px;
+    color: #d6cfc4;
+    margin-bottom: 12px;
+  }
+  .controls-box b { color: #ffcf6e; }
+  .controls-box span.tlou { color: #63eaff; font-weight: bold; }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-start {
+    flex: 1;
+    min-width: 170px;
+    padding: 11px 12px;
+    background: linear-gradient(180deg, #df3226, #8f1811);
+    color: #fff8e8;
+    border: 2px solid #ff6d59;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-shadow: 2px 2px 0 #2b0505;
+    transition: transform 0.08s, filter 0.12s;
+  }
+  .btn-start:hover { filter: brightness(1.15); transform: scale(1.01); }
+  .btn-secondary {
+    padding: 11px 13px;
+    background: #262328;
+    color: #ffdf6e;
+    border: 2px solid #6e6572;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { border-color: #ffdf6e; background: #332f36; }
+  .credits {
+    margin-top: 8px;
+    font-size: 10.5px;
+    color: #91887e;
+    letter-spacing: 1px;
+  }
+  .credits b { color: #ffcf6e; }
+
+  /* RELATÓRIO DE ÓBITO (CAUSA DA MORTE) */
+  .death-card {
+    background: linear-gradient(180deg, #210c0e, #12090a);
+    border: 2px solid #ff3b30;
+    box-shadow: inset 0 0 18px rgba(255, 45, 35, 0.25);
+    padding: 12px;
+    margin: 10px 0;
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 12px;
+    align-items: center;
+    text-align: left;
+  }
+  .killer-portrait-box {
+    width: 96px;
+    height: 96px;
+    background: #090607;
+    border: 2px solid #ff5c4d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas#killerCanvas {
+    width: 88px;
+    height: 88px;
+    image-rendering: pixelated;
+  }
+  .death-tag {
+    font-size: 10px;
+    color: #ff7b70;
+    letter-spacing: 1.5px;
+    font-weight: bold;
+    margin-bottom: 3px;
+  }
+  .death-title {
+    font-size: 17px;
+    color: #ffdf6e;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .death-desc {
+    font-size: 12px;
+    color: #f0e6e6;
+    line-height: 1.38;
+  }
+  .damage-log-box {
+    background: #0b090a;
+    border: 1px solid #4a2326;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    text-align: left;
+    font-size: 11px;
+  }
+  .damage-log-box h4 {
+    color: #ff9d42;
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .damage-log-item {
+    color: #cfc6c6;
+    padding: 2px 0;
+    border-bottom: 1px dashed #29181a;
+  }
+  .damage-log-item:last-child { border-bottom: none; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .stat-cell {
+    background: #1c191b;
+    border: 1px solid #4a4145;
+    padding: 6px;
+  }
+  .stat-cell span { display: block; font-size: 9px; color: #a89f96; }
+  .stat-cell b { font-size: 14px; color: #63eaff; }
+
+  /* OVERLAY DA BANCADA & ESTATÍSTICAS */
+  .wb-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0;
+    text-align: left;
+  }
+  .wb-card {
+    background: #1a181c;
+    border: 1px solid #4a4652;
+    padding: 10px;
+  }
+  .wb-card h3 { font-size: 12px; color: #63eaff; margin-bottom: 4px; }
+  .wb-card p { font-size: 10.5px; color: #c4bec9; margin-bottom: 8px; }
+  .wb-btn {
+    width: 100%;
+    padding: 7px;
+    background: #2b4c5e;
+    color: #fff;
+    border: 1px solid #63eaff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .wb-btn:hover:not(:disabled) { background: #386680; }
+  .wb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  @media (max-width: 640px) {
+    .setup-row, .controls-box, .wb-grid { grid-template-columns: 1fr; }
+    .death-card { grid-template-columns: 1fr; text-align: center; }
+    .killer-portrait-box { margin: 0 auto; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="screen"></canvas>
+<button id="hudFsBtn" class="hud-fs-btn" title="Alternar Tela Cheia [F11]">[⛶] TELA CHEIA</button>
+
+<!-- MENU PRINCIPAL -->
+<div id="overlay" class="modal-overlay">
+  <div class="panel">
+    <div class="badge">ID TECH 1 RETRO ENGINE + SURVIVAL HORROR · 10 SETORES · HORDA</div>
+    <h1 id="menuTitle">SHOOTING IS WAR</h1>
+    <p class="subtitle" id="menuDesc">
+      Engine 2.5D estilo <b>DOOM (1993)</b> com física de inércia, projéteis desviáveis, <b>Infighting</b> entre monstros, <b>Doomguy Face reativo</b>, <b>Lanterna Cônica</b>, <b>Modo Escuta</b>, Bancada de Upgrades e Crafting!
+    </p>
+
+    <div class="setup-row">
+      <div>
+        <label for="modeSelect">MODO DE JOGO</label>
+        <select id="modeSelect">
+          <option value="campaign" selected>Campanha (10 Setores)</option>
+          <option value="horde">Modo Horda (Sobrevivência Infinita)</option>
+        </select>
+      </div>
+      <div>
+        <label for="levelSelect">SETOR INICIAL</label>
+        <select id="levelSelect">
+          <option value="0">01 - Hangar UAC</option>
+          <option value="1">02 - Usina Nuclear</option>
+          <option value="2">03 - Refinaria Tóxica</option>
+          <option value="3">04 - Centro de Comando</option>
+          <option value="4">05 - Laboratório Phobos</option>
+          <option value="5">06 - Caverna de Lava</option>
+          <option value="6">07 - Catacumbas de Ossos</option>
+          <option value="7">08 - Fortaleza de Sangue</option>
+          <option value="8">09 - Abismo de Enxofre</option>
+          <option value="9">10 - Trono do Cyberdemon</option>
+        </select>
+      </div>
+      <div>
+        <label for="diffSelect">DIFICULDADE</label>
+        <select id="diffSelect">
+          <option value="0.85">Hurt Me Plenty (Normal)</option>
+          <option value="1.15" selected>Ultra-Violence (Difícil)</option>
+          <option value="1.5">Nightmare! / Grounded (Extremo)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="controls-box">
+      <div><b>WASD:</b> Mover (Inércia) · <b>Shift:</b> Correr · <b>C:</b> Agachar</div>
+      <div><b>Mouse / Setas / Gamepad:</b> Girar Mira 360°</div>
+      <div><b>Clique Esq / Espaço:</b> Atirar · <b>1-8:</b> Arsenal DOOM</div>
+      <div><span class="tlou">[Clique Dir / R] Modo Escuta:</span> Visão Sonar</div>
+      <div><span class="tlou">[E] Interagir:</span> Portas, Bancada, Armas, Áudio, EXIT</div>
+      <div><span class="tlou">[F] Execução Furtiva:</span> Abate silencioso pelas costas</div>
+      <div><span class="tlou">[L] Lanterna · [TAB] Automapa · [M] Minimapa · [N] Música · [P] Pausa</span></div>
+      <div><span class="tlou">[G] Molotov · [H] Medkit · [V] Silenciador · [B] Mina · [X] Shiv</span></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-start" id="startBtn">INICIAR SOBREVIVÊNCIA</button>
+      <button class="btn-secondary" id="loadSaveBtn" style="display:none;">CONTINUAR SAVE</button>
+      <button class="btn-secondary" id="musicMenuBtn">MÚSICA MIDI: ON</button>
+      <button class="btn-secondary" id="fsBtn">[F11] TELA CHEIA</button>
+    </div>
+    <div class="credits">CRIADO POR <b>GUILHERME</b> · SHOOTING IS WAR // DOOM (1993) + SURVIVAL HORROR EDITION</div>
+  </div>
+</div>
+
+<!-- RELATÓRIO DE ÓBITO (TELA DE MORTE DETALHADA) -->
+<div id="deathOverlay" class="modal-overlay" style="display:none;">
+  <div class="panel" style="border-color:#ff3b30;">
+    <div class="badge" style="background:#b81d13;">RELATÓRIO DE ÓBITO // UAC BIOMETRICS</div>
+    <h1>VOCÊ MORREU</h1>
+
+    <div class="death-card">
+      <div class="killer-portrait-box">
+        <canvas id="killerCanvas" width="64" height="64"></canvas>
+      </div>
+      <div>
+        <div class="death-tag">CAUSA FATAL IDENTIFICADA</div>
+        <div class="death-title" id="deathCauseTitle">ZOMBIEMAN (Fuzileiro Infectado)</div>
+        <div class="death-desc" id="deathCauseDesc">Atingido por disparos de rifle de um soldado corrompido da UAC.</div>
+      </div>
+    </div>
+
+    <div class="damage-log-box">
+      <h4>ÚLTIMOS IMPACTOS REGISTRADOS ANTES DO ÓBITO:</h4>
+      <div id="damageLogList"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-cell"><span>SETOR / ONDA</span><b id="deathSector">01</b></div>
+      <div class="stat-cell"><span>ELIMINAÇÕES</span><b id="deathKills">0</b></div>
+      <div class="stat-cell"><span>ABATES FURTIVOS</span><b id="deathStealth">0</b></div>
+      <div class="stat-cell"><span>PONTUAÇÃO</span><b id="deathScore">0</b></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-start" id="retryLevelBtn">REINICIAR NÍVEL</button>
+      <button class="btn-secondary" id="backMenuBtn">VOLTAR AO MENU</button>
+      <button class="btn-secondary" id="deathFsBtn">[F11] TELA CHEIA</button>
+    </div>
+  </div>
+</div>
+
+<!-- MENU TÁTICO DA BANCADA (WORKBENCH) -->
+<div id="workbenchOverlay" class="modal-overlay" style="display:none;">
+  <div class="panel" style="border-color:#38bdf8;">
+    <div class="badge" style="background:#1c5d7a; color:#bae6fd;">BANCADA DE ENGENHARIA UAC</div>
+    <h1 style="color:#63eaff; font-size:28px;">MELHORIAS DE ARSENAL</h1>
+    <p class="subtitle" id="wbSubtitle">Peças Disponíveis: 0</p>
+    <div class="wb-grid" id="wbGrid"></div>
+    <button class="btn-secondary" id="closeWbBtn" style="width:100%;">FECHAR BANCADA [ESC / E]</button>
+  </div>
+</div>
+
+<!-- RESUMO ESTATÍSTICO DO NÍVEL (INTERMISSION DOOM) -->
+<div id="intermissionOverlay" class="modal-overlay" style="display:none;">
+  <div class="panel" style="border-color:#ffcf6e;">
+    <div class="badge" style="background:#8c6819;">SETOR CONCLUÍDO · RELATÓRIO TÁTICO DOOM</div>
+    <h1 style="color:#ffdf6e; font-size:30px;" id="interTitle">SETOR 01 CONCLUÍDO</h1>
+    <div class="stats-grid" style="margin-top:14px;">
+      <div class="stat-cell"><span>KILLS (INIMIGOS)</span><b id="interKills">100%</b></div>
+      <div class="stat-cell"><span>ABATES FURTIVOS</span><b id="interStealth">0</b></div>
+      <div class="stat-cell"><span>ITEMS (COLETA)</span><b id="interItems">100%</b></div>
+      <div class="stat-cell"><span>TIME (TEMPO)</span><b id="interTime">00:00</b></div>
+    </div>
+    <p class="subtitle" id="interSavedMsg" style="color:#52ff88;">Progresso salvo automaticamente no navegador.</p>
+    <button class="btn-start" id="nextLevelBtn">AVANÇAR PARA O PRÓXIMO SETOR</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ============================================================================
+  // 1. CONSTANTES DE TILES & HELPERS SEMÂNTICOS (ZERO NÚMEROS MÁGICOS)
+  // ============================================================================
+  const TILE = {
+    EMPTY: 0,
+    WALL_TECH: 1,
+    WALL_RUST: 2,
+    WALL_HELL: 3,
+    DOOR: 4,
+    EXIT_LOCKED: 5,
+    WALL_DEMON: 6,
+    WORKBENCH: 7,
+    DOOR_BLUE: 8,
+    DOOR_YELLOW: 9,
+    DOOR_RED: 10,
+    EXIT_UNLOCKED: 11
+  };
+
+  const isDoorTile = (t) => t === TILE.DOOR || (t >= TILE.DOOR_BLUE && t <= TILE.DOOR_RED);
+  const isExitTile = (t) => t === TILE.EXIT_LOCKED || t === TILE.EXIT_UNLOCKED;
+  const isDestructibleWallTile = (t) => t === TILE.WALL_TECH || t === TILE.WALL_RUST || t === TILE.WALL_HELL || t === TILE.WALL_DEMON;
+
+  // ============================================================================
+  // 2. RESOLUÇÃO RETRÔ INTERNA (360x225 -> Upscale Pixelado em Tela Cheia)
+  // ============================================================================
+  const W = 360;
+  const H = 225;
+  const HUD_H = 38;
+  const VIEW_H = H - HUD_H; // 187px de viewport 3D
+  const TEX_SIZE = 64;
+  const FOV = 0.72;
+
+  const canvas = document.getElementById("screen");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  ctx.imageSmoothingEnabled = false;
+
+  const imgData = ctx.createImageData(W, H);
+  const buf32 = new Uint32Array(imgData.data.buffer);
+  const zBuffer = new Float32Array(W);
+
+  // Buffer para o efeito Doom Screen Melt
+  const meltSnapshot = new Uint32Array(W * H);
+  const meltColumnOffsets = new Int16Array(W);
+  let meltTimer = 0;
+  const MELT_DURATION = 0.80;
+
+  // Tabela pré-calculada de iluminação (256 níveis x 256 valores de canal) para 60 FPS
+  const shadeLUT = new Uint8Array(256 * 256);
+  for (let s = 0; s < 256; s++) {
+    const f = s / 180;
+    const off = s << 8;
+    for (let c = 0; c < 256; c++) {
+      const v = (c * f) | 0;
+      shadeLUT[off + c] = v > 255 ? 255 : v;
+    }
+  }
+
+  const clampByte = v => (v < 0 ? 0 : v > 255 ? 255 : v | 0);
+  const packColor = (r, g, b) =>
+    (255 << 24) | (clampByte(b) << 16) | (clampByte(g) << 8) | clampByte(r);
+
+  function shadeColorFast(col, factor, listenMode) {
+    const sIdx = ((factor * 180) | 0);
+    const sClamped = sIdx < 0 ? 0 : sIdx > 255 ? 255 : sIdx;
+    const row = sClamped << 8;
+    const r = shadeLUT[row + (col & 0xff)];
+    const g = shadeLUT[row + ((col >> 8) & 0xff)];
+    const b = shadeLUT[row + ((col >> 16) & 0xff)];
+    if (listenMode) {
+      const lum = ((r * 77 + g * 150 + b * 29) >> 9);
+      const bOut = lum + 24 > 255 ? 255 : lum + 24;
+      const gOut = lum + 14 > 255 ? 255 : lum + 14;
+      return (255 << 24) | (bOut << 16) | (gOut << 8) | lum;
+    }
+    return (255 << 24) | (b << 16) | (g << 8) | r;
+  }
+
+  function triggerScreenMelt() {
+    meltSnapshot.set(buf32);
+    let r = 0;
+    for (let x = 0; x < W; x++) {
+      r += (Math.random() < 0.5 ? -3 : 3);
+      if (r > 0) r = 0;
+      if (r < -36) r = -36;
+      meltColumnOffsets[x] = r;
+    }
+    meltTimer = MELT_DURATION;
+  }
+
+  // ============================================================================
+  // 3. TELA CHEIA ROBUSTA (FULLSCREEN API + FALLBACK PARA IFRAME)
+  // ============================================================================
+  let pseudoFullscreen = false;
+
+  function isFullscreenActive() {
+    return !!(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement ||
+      pseudoFullscreen
+    );
+  }
+
+  function updateFullscreenButtons() {
+    const active = isFullscreenActive();
+    const hudBtn = document.getElementById("hudFsBtn");
+    const menuBtn = document.getElementById("fsBtn");
+    const deathBtn = document.getElementById("deathFsBtn");
+    if (hudBtn) hudBtn.textContent = active ? "[⛶] SAIR TELA CHEIA" : "[⛶] TELA CHEIA";
+    if (menuBtn) menuBtn.textContent = active ? "[F11] SAIR TELA CHEIA" : "[F11] TELA CHEIA";
+    if (deathBtn) deathBtn.textContent = active ? "[F11] SAIR TELA CHEIA" : "[F11] TELA CHEIA";
+  }
+
+  function applyPseudoFullscreen(enable) {
+    pseudoFullscreen = enable;
+    if (enable) {
+      document.documentElement.style.width = "100vw";
+      document.documentElement.style.height = "100vh";
+      document.body.style.position = "fixed";
+      document.body.style.inset = "0";
+      document.body.style.width = "100vw";
+      document.body.style.height = "100vh";
+      canvas.style.width = "100vw";
+      canvas.style.height = "100vh";
+      showBanner("MODO TELA EXPANDIDA ATIVO (PRESSIONE F11 NO NAVEGADOR PARA TELA CHEIA REAL)");
+    } else {
+      document.body.style.position = "";
+      document.body.style.inset = "";
+      document.body.style.width = "100%";
+      document.body.style.height = "100%";
+      canvas.style.width = "100vw";
+      canvas.style.height = "100vh";
+    }
+    updateFullscreenButtons();
+  }
+
+  function toggleFullscreen() {
+    const doc = document;
+    const el = document.documentElement;
+    const nativeFs = doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement;
+
+    if (!nativeFs && !pseudoFullscreen) {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      const fsAllowed = doc.fullscreenEnabled !== false && doc.webkitFullscreenEnabled !== false;
+      if (req && fsAllowed) {
+        try {
+          const promise = req.call(el);
+          if (promise && typeof promise.then === "function") {
+            promise
+              .then(() => updateFullscreenButtons())
+              .catch(() => applyPseudoFullscreen(true));
+          } else {
+            updateFullscreenButtons();
+          }
+        } catch (_) {
+          applyPseudoFullscreen(true);
+        }
+      } else {
+        applyPseudoFullscreen(true);
+      }
+    } else {
+      if (nativeFs) {
+        const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.mozCancelFullScreen || doc.msExitFullscreen;
+        if (exit) {
+          try {
+            const p = exit.call(doc);
+            if (p && typeof p.catch === "function") p.catch(() => {});
+          } catch (_) {}
+        }
+      }
+      if (pseudoFullscreen) applyPseudoFullscreen(false);
+      updateFullscreenButtons();
+    }
+  }
+
+  ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"].forEach(evt => {
+    document.addEventListener(evt, updateFullscreenButtons);
+  });
+
+  // ============================================================================
+  // 4. DICIONÁRIO COMPLETO DE CAUSAS DA MORTE (RELATÓRIO DE ÓBITO)
+  // ============================================================================
+  const DEATH_CAUSES = {
+    zombieman: {
+      title: "ZOMBIEMAN (Fuzileiro Infectado)",
+      desc: "Atingido por disparos de rifle de um soldado corrompido da UAC.",
+      spriteKey: "zombieman_0"
+    },
+    imp: {
+      title: "IMP (Demônio das Sombras)",
+      desc: "Incinerado por uma bola de fogo infernal ou rasgado por garras.",
+      spriteKey: "imp_0"
+    },
+    pinky: {
+      title: "PINKY (Fera Blindada)",
+      desc: "Devorado durante uma investida brutal corpo a corpo.",
+      spriteKey: "pinky_0"
+    },
+    cacodemon: {
+      title: "CACODEMON (Aberração Flutuante)",
+      desc: "Fulminado por uma esfera elétrica de plasma.",
+      spriteKey: "cacodemon_0"
+    },
+    baron: {
+      title: "BARON OF HELL (Nobre Infernal)",
+      desc: "Aniquilado por rajadas de fogo ácido verde.",
+      spriteKey: "baron_0"
+    },
+    cyberdemon: {
+      title: "CYBERDEMON (Senhor do Abismo)",
+      desc: "Obliterado pelo impacto direto de um foguete cibernético.",
+      spriteKey: "cyberdemon_0"
+    },
+    stalker: {
+      title: "ASSOMBRAÇÃO / STALKER (Entidade das Trevas)",
+      desc: "Emboscado nas sombras após desviar o facho da lanterna.",
+      spriteKey: "stalker_0"
+    },
+    lostsoul: {
+      title: "LOST SOUL (Crânio Flamejante)",
+      desc: "Atropelado por um crânio voador em chamas.",
+      spriteKey: "lostsoul_0"
+    },
+    barrel: {
+      title: "BARRIL TÓXICO (Explosão Química)",
+      desc: "Detonado pela explosão de um contêiner inflamável da UAC.",
+      spriteKey: "barrel"
+    },
+    mine: {
+      title: "MINA DE PROXIMIDADE (Fogo Amigo)",
+      desc: "Atingido pelos estilhaços da própria armadilha explosiva.",
+      spriteKey: "mine"
+    },
+    rocket: {
+      title: "LANÇADOR DE FOGUETES (Dano Colateral)",
+      desc: "Atingido pela onda de choque do próprio foguete à queima-roupa.",
+      spriteKey: "drop_rocket"
+    },
+    molotov: {
+      title: "COQUETEL MOLOTOV (Queimadura)",
+      desc: "Consumido pelas chamas incendiárias no piso.",
+      spriteKey: "supplies"
+    },
+    hazard: {
+      title: "PERIGO AMBIENTAL (Lodo Tóxico / Lava)",
+      desc: "Dissolvido por exposição prolongada ao piso radioativo/vulcânico.",
+      spriteKey: "hazard_icon"
+    }
+  };
+
+  // ============================================================================
+  // 5. ÁUDIO PROCEDURAL ESTÉREO 3D & TRILHA METAL MIDI DE 1993 (WEB AUDIO API)
+  // ============================================================================
+  let audioCtx = null;
+  let noiseBuffer = null;
+  let musicEnabled = true;
+  let musicTimer = 0;
+  let musicStep = 0;
+
+  function initAudio() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+        if (audioCtx) {
+          const len = audioCtx.sampleRate * 1.5;
+          noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    } catch (_) {}
+  }
+
+  function computeStereoAndAtten(wx, wy) {
+    if (!player || wx === undefined || wy === undefined) return { pan: 0, atten: 1 };
+    const dx = wx - player.x;
+    const dy = wy - player.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 0.05) return { pan: 0, atten: 1 };
+    const rightX = -Math.sin(player.angle);
+    const rightY = Math.cos(player.angle);
+    const pan = Math.max(-0.96, Math.min(0.96, (dx * rightX + dy * rightY) / dist));
+    const atten = Math.max(0.08, Math.min(1.0, 1.0 / (1.0 + dist * 0.14)));
+    return { pan, atten };
+  }
+
+  function playNoise(duration, filterFreq, gainVal, type = "lowpass", pan = 0) {
+    if (!audioCtx || !noiseBuffer || gainVal <= 0.005) return;
+    try {
+      const now = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = type;
+      filter.frequency.setValueAtTime(filterFreq, now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(40, filterFreq * 0.2), now + duration);
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      src.connect(filter);
+      filter.connect(gain);
+      if (audioCtx.createStereoPanner) {
+        const panner = audioCtx.createStereoPanner();
+        panner.pan.setValueAtTime(pan, now);
+        gain.connect(panner);
+        panner.connect(audioCtx.destination);
+      } else {
+        gain.connect(audioCtx.destination);
+      }
+      src.start(now);
+      src.stop(now + duration);
+    } catch (_) {}
+  }
+
+  function playTone(f1, f2, duration, wave = "sawtooth", gainVal = 0.2, pan = 0) {
+    if (!audioCtx || gainVal <= 0.005) return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(f1, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + duration);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc.connect(gain);
+      if (audioCtx.createStereoPanner) {
+        const panner = audioCtx.createStereoPanner();
+        panner.pan.setValueAtTime(pan, now);
+        gain.connect(panner);
+        panner.connect(audioCtx.destination);
+      } else {
+        gain.connect(audioCtx.destination);
+      }
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (_) {}
+  }
+
+  function sfx(name, wx, wy) {
+    if (!audioCtx) return;
+    const { pan, atten } = computeStereoAndAtten(wx, wy);
+    switch (name) {
+      case "chainsaw": playTone(104, 76, 0.09, "sawtooth", 0.17 * atten, pan); break;
+      case "pistol":
+        playNoise(0.14, 1800, 0.25 * atten, "lowpass", pan);
+        playTone(320, 90, 0.11, "triangle", 0.19 * atten, pan);
+        break;
+      case "silenced":
+        playNoise(0.07, 900, 0.10 * atten, "lowpass", pan);
+        playTone(460, 140, 0.06, "sine", 0.08 * atten, pan);
+        break;
+      case "shotgun":
+        playNoise(0.32, 1300, 0.36 * atten, "lowpass", pan);
+        playTone(160, 42, 0.25, "sawtooth", 0.25 * atten, pan);
+        break;
+      case "ssg":
+        playNoise(0.42, 1100, 0.45 * atten, "lowpass", pan);
+        playTone(130, 32, 0.34, "sawtooth", 0.31 * atten, pan);
+        break;
+      case "chaingun":
+        playNoise(0.11, 2100, 0.22 * atten, "lowpass", pan);
+        playTone(260, 75, 0.08, "square", 0.14 * atten, pan);
+        break;
+      case "rocket":
+        playNoise(0.34, 950, 0.28 * atten, "bandpass", pan);
+        playTone(190, 65, 0.28, "sawtooth", 0.22 * atten, pan);
+        break;
+      case "plasma":
+        playTone(680, 180, 0.11, "sawtooth", 0.17 * atten, pan);
+        playTone(940, 260, 0.09, "sine", 0.13 * atten, pan);
+        break;
+      case "bfg":
+        playTone(180, 36, 0.65, "sawtooth", 0.32 * atten, pan);
+        playTone(540, 65, 0.55, "square", 0.22 * atten, pan);
+        playNoise(0.55, 900, 0.32 * atten, "lowpass", pan);
+        break;
+      case "molotov":
+        playNoise(0.45, 1600, 0.32 * atten, "bandpass", pan);
+        playTone(320, 80, 0.22, "sawtooth", 0.18 * atten, pan);
+        break;
+      case "craft":
+        playTone(320, 480, 0.12, "triangle", 0.16);
+        playTone(520, 760, 0.14, "sine", 0.15);
+        break;
+      case "flashlight": playTone(900, 650, 0.04, "square", 0.12); break;
+      case "listen": playTone(140, 95, 0.35, "sine", 0.14); break;
+      case "door":
+        playTone(75, 135, 0.35, "sawtooth", 0.16 * atten, pan);
+        playNoise(0.30, 420, 0.12 * atten, "lowpass", pan);
+        break;
+      case "locked": playTone(120, 85, 0.18, "square", 0.18 * atten, pan); break;
+      case "switch": playTone(240, 520, 0.18, "square", 0.24); break;
+      case "pickup": playTone(440, 780, 0.12, "triangle", 0.17); break;
+      case "hurt": playTone(150, 48, 0.24, "sawtooth", 0.28); break;
+      case "step": playNoise(0.035, 340, 0.045, "lowpass", 0); break;
+      case "enemy_alert": playTone(115, 62, 0.30, "sawtooth", 0.19 * atten, pan); break;
+      case "enemy_pain": playTone(210, 110, 0.12, "square", 0.15 * atten, pan); break;
+      case "enemy_die":
+        playTone(170, 38, 0.28, "sawtooth", 0.22 * atten, pan);
+        playNoise(0.22, 650, 0.17 * atten, "lowpass", pan);
+        break;
+      case "boom":
+        playNoise(0.55, 650, 0.45 * atten, "lowpass", pan);
+        playTone(110, 26, 0.48, "sawtooth", 0.32 * atten, pan);
+        break;
+    }
+  }
+
+  const E1M1_RIFF = [
+    82.41, 82.41, 164.81, 82.41, 82.41, 146.83, 82.41, 82.41,
+    130.81, 82.41, 82.41, 116.54, 82.41, 82.41, 123.47, 130.81
+  ];
+
+  function updateMusic(dt, dangerLevel) {
+    if (!musicEnabled || !audioCtx) return;
+    const tempo = dangerLevel > 0 ? 0.145 : 0.21;
+    musicTimer -= dt;
+    if (musicTimer <= 0) {
+      musicTimer = tempo;
+      const freq = E1M1_RIFF[musicStep % E1M1_RIFF.length];
+      playTone(freq, freq * 0.98, tempo * 0.85, "sawtooth", dangerLevel > 0 ? 0.055 : 0.038, 0);
+      if (musicStep % 2 === 0) {
+        playNoise(0.04, 1100, dangerLevel > 0 ? 0.032 : 0.02, "bandpass", 0);
+      }
+      musicStep++;
+    }
+  }
+
+  // ============================================================================
+  // 6. GERADOR DE TEXTURAS 64x64 PROCEDURAIS (COM MOLDURA CHANFRADA NO EXIT)
+  // ============================================================================
+  let seedVal = 1337;
+  function rand() {
+    seedVal = (seedVal * 16807) % 2147483647;
+    return (seedVal - 1) / 2147483646;
+  }
+
+  const wallTextures = {};
+  const floorTextures = {};
+  const ceilTextures = {};
+
+  function buildExitTexture(isUnlocked) {
+    const tex = new Uint32Array(TEX_SIZE * TEX_SIZE);
+    for (let y = 0; y < TEX_SIZE; y++) {
+      for (let x = 0; x < TEX_SIZE; x++) {
+        const n = (rand() - 0.5) * 12;
+        // Parede metálica de suporte ao redor
+        let r = 68 + n, g = 72 + n, b = 78 + n;
+        if (x % 32 === 0 || y % 32 === 0) { r -= 26; g -= 26; b -= 26; }
+
+        // Moldura externa chanfrada em relevo (x=13..50, y=10..54)
+        if (x >= 13 && x <= 50 && y >= 10 && y <= 54) {
+          r = 42; g = 45; b = 50;
+          if (x === 13 || y === 10) { r = 138; g = 144; b = 152; } // Borda superior/esquerda iluminada
+          if (x === 50 || y === 54) { r = 16; g = 18; b = 22; }    // Sombra base/direita
+        }
+
+        // Recuo interno escuro do painel (x=16..47, y=13..51)
+        if (x >= 16 && x <= 47 && y >= 13 && y <= 51) {
+          r = 22; g = 24; b = 28;
+        }
+
+        // Visor Superior: Letreiro luminoso "EXIT" (x=18..45, y=15..26)
+        if (x >= 18 && x <= 45 && y >= 15 && y <= 26) {
+          const grad = 1.0 - (y - 15) * 0.035;
+          if (isUnlocked) {
+            r = 32 * grad; g = 230 * grad; b = 95 * grad;
+          } else {
+            r = 235 * grad; g = 36 * grad; b = 32 * grad;
+          }
+          // Borda clara de 1px ao redor do visor
+          if (x === 18 || y === 15) { r = 210; g = 220; b = 215; }
+          if (x === 45 || y === 26) { r = 18; g = 20; b = 22; }
+        }
+
+        // Alavanca / Botão Central Pulsante (x=22..41, y=31..47)
+        if (x >= 22 && x <= 41 && y >= 31 && y <= 47) {
+          const grad = 1.05 - (y - 31) * 0.028;
+          if (isUnlocked) {
+            r = 48 * grad; g = 255 * grad; b = 125 * grad;
+          } else {
+            r = 220 * grad; g = 44 * grad; b = 38 * grad;
+          }
+          // Chanfro 3D do botão
+          if (x === 22 || y === 31) { r = 245; g = 245; b = 240; }
+          if (x === 41 || y === 47) { r = 25; g = 14; b = 14; }
+        }
+
+        tex[y * TEX_SIZE + x] = packColor(r, g, b);
+      }
+    }
+    return tex;
+  }
+
+  function buildTextures() {
+    seedVal = 1993;
+
+    // WALL_TECH (1): Painel Metálico UAC com Manchas e Faixa de Alerta
+    const t1 = new Uint32Array(TEX_SIZE * TEX_SIZE);
+    for (let y = 0; y < TEX_SIZE; y++) {
+      for (let x = 0; x < TEX_SIZE; x++) {
+        const n = (rand() - 0.5) * 18;
+        let r = 90 + n, g = 94 + n, b = 102 + n;
+        if (x % 32 === 0 || y % 32 === 0) { r -= 38; g -= 38; b -= 38; }
+        else if (x % 32 === 1 || y % 32 === 1) { r += 20; g += 20; b += 22; }
+        if ((x - 20) ** 2 + (y - 36) ** 2 < 24) { r = 115; g = 22; b = 22; }
+        if (y >= 52 && y <= 59) {
+          if (Math.floor((x + y) / 6) % 2 === 0) { r = 205; g = 165; b = 32; }
+          else { r = 24; g = 24; b = 26; }
+        }
+        t1[y * TEX_SIZE + x] = packColor(r, g, b);
+      }
+    }
+    wallTextures[TILE.WALL_TECH] = t1;
+
+    // WALL_RUST (2): Metal Industrial Enferrujado & Tubos Tóxicos
+    const t2 = new Uint32Array(TEX_SIZE * TEX_SIZE);
+    for (let y = 0; y < TEX_SIZE; y++) {
+      for (let x = 0; x < TEX_SIZE; x++) {
+        const n = (rand() - 0.5) * 22;
+        const rust = Math.sin(x * 0.18) * Math.cos(y * 0.14) > 0.25;
+        let r = 102 + n + (rust ? 34 : 0);
+        let g = 74 + n + (rust ? 4 : 0);
+        let b = 60 + n - (rust ? 14 : 0);
+        if (x >= 26 && x <= 37) {
+          const shade = 1 - Math.abs(x - 31.5) / 7;
+          r = 35 * shade; g = 155 * shade; b = 55 * shade;
+        }
+        if (y % 16 === 0) { r *= 0.65; g *= 0.65; b *= 0.65; }
+        t2[y * TEX_SIZE + x] = packColor(r, g, b);
+      }
+    }
+    wallTextures[TILE.WALL_RUST] = t2;
+
+    // WALL_HELL (3): Tijolos Infernais Vermelhos
+    const t3 = new Uint32Array(TEX_SIZE * TEX_SIZE);
+    for (let y = 0; y < TEX_SIZE; y++) {
+      const off = (Math.floor(y / 16) % 2) * 16;
+      for (let x = 0; x < TEX_SIZE; x++) {
+        const n = (rand() - 0.5) * 20;
+        const mortar = (y % 16 === 0) || ((x + off) % 32 === 0);
+        t3[y * TEX_SIZE + x] = mortar
+          ? packColor(28, 14, 14)
+          : packColor(148 + n, 36 + n * 0.4, 30 + n * 0.4);
+      }
+    }
+    wallTextures[TILE.WALL_HELL] = t3;
+
+    // Portas Hidráulicas Blindadas (DOOR, DOOR_BLUE, DOOR_YELLOW, DOOR_RED)
+    const makeDoorTex = (trimR, trimG, trimB) => {
+      const td = new Uint32Array(TEX_SIZE * TEX_SIZE);
+      for (let y = 0; y < TEX_SIZE; y++) {
+        for (let x = 0; x < TEX_SIZE; x++) {
+          const n = (rand() - 0.5) * 12;
+          let r = 84 + n, g = 90 + n, b = 98 + n;
+          if (x < 6 || x > 57 || y < 6 || y > 57) { r = trimR; g = trimG; b = trimB; }
+          if (y === 31 || y === 32) { r = 24; g = 24; b = 26; }
+          if (y >= 16 && y <= 24 && ((x >= 12 && x <= 25) || (x >= 38 && x <= 51))) {
+            r = trimR; g = trimG; b = trimB;
+          }
+          td[y * TEX_SIZE + x] = packColor(r, g, b);
+        }
+      }
+      return td;
+    };
+    wallTextures[TILE.DOOR] = makeDoorTex(150, 120, 38);
+    wallTextures[TILE.DOOR_BLUE] = makeDoorTex(45, 155, 255);
+    wallTextures[TILE.DOOR_YELLOW] = makeDoorTex(255, 215, 40);
+    wallTextures[TILE.DOOR_RED] = makeDoorTex(245, 45, 45);
+
+    // Interruptores EXIT (Travado em Vermelho & Destravado em Verde Brilhante)
+    wallTextures[TILE.EXIT_LOCKED] = buildExitTexture(false);
+    wallTextures[TILE.EXIT_UNLOCKED] = buildExitTexture(true);
+
+    // WALL_DEMON (6): Mármore Demoníaco
+    const t6 = new Uint32Array(TEX_SIZE * TEX_SIZE);
+    for (let y = 0; y < TEX_SIZE; y++) {
+      for (let x = 0; x < TEX_SIZE; x++) {
+        const vein = Math.sin(x * 0.2 + Math.sin(y * 0.15) * 2.5);
+        const n = (rand() - 0.5) * 14;
+        let r = 70 + n + (vein > 0.65 ? 85 : 0);
+        let g = 26 + n;
+        let b = 48 + n + (vein > 0.65 ? 35 : 0);
+        if (x % 32 === 0 || y % 32 === 0) { r *= 0.5; g *= 0.5; b *= 0.5; }
+        t6[y * TEX_SIZE + x] = packColor(r, g, b);
+      }
+    }
+    wallTextures[TILE.WALL_DEMON] = t6;
+
+    // WORKBENCH (7): Bancada de Melhorias
+    const t7 = new Uint32Array(TEX_SIZE * TEX_SIZE);
+    for (let y = 0; y < TEX_SIZE; y++) {
+      for (let x = 0; x < TEX_SIZE; x++) {
+        const n = (rand() - 0.5) * 12;
+        let r = 74 + n, g = 56 + n, b = 40 + n;
+        if (x < 4 || x > 59 || y < 4 || y > 59) { r = 45; g = 50; b = 55; }
+        if (y >= 10 && y <= 28 && x >= 10 && x <= 53) {
+          r = 32; g = 42; b = 48;
+          if ((x === 18 || x === 30 || x === 44) && y >= 13 && y <= 25) {
+            r = 185; g = 195; b = 205;
+          }
+        }
+        if (y >= 34 && y <= 40) { r = 215; g = 165; b = 45; }
+        if (y >= 46 && y <= 55 && x >= 14 && x <= 49) { r = 25; g = 120; b = 155; }
+        t7[y * TEX_SIZE + x] = packColor(r, g, b);
+      }
+    }
+    wallTextures[TILE.WORKBENCH] = t7;
+
+    // Pisos (0: Metal UAC, 1: Lodo Tóxico, 2: Lava Vulcânica)
+    const f0 = new Uint32Array(TEX_SIZE * TEX_SIZE);
+    const f1 = new Uint32Array(TEX_SIZE * TEX_SIZE);
+    const f2 = new Uint32Array(TEX_SIZE * TEX_SIZE);
+    for (let y = 0; y < TEX_SIZE; y++) {
+      for (let x = 0; x < TEX_SIZE; x++) {
+        const n = (rand() - 0.5) * 12;
+        let v = 64 + n;
+        if (x % 16 === 0 || y % 16 === 0) v -= 20;
+        else if ((x + y) % 8 === 0) v += 10;
+        f0[y * TEX_SIZE + x] = packColor(v, v + 3, v + 7);
+
+        const slime = Math.sin(x * 0.16) * Math.sin(y * 0.16) > 0.25;
+        f1[y * TEX_SIZE + x] = slime
+          ? packColor(26 + n, 132 + n, 34 + n)
+          : packColor(52 + n, 48 + n, 44 + n);
+
+        const crack = Math.abs(Math.sin(x * 0.14 + Math.cos(y * 0.14) * 1.8)) < 0.12;
+        f2[y * TEX_SIZE + x] = crack
+          ? packColor(245, 92 + n, 22)
+          : packColor(48 + n, 28 + n, 28 + n);
+      }
+    }
+    floorTextures[0] = f0;
+    floorTextures[1] = f1;
+    floorTextures[2] = f2;
+
+    // Tetos
+    const c0 = new Uint32Array(TEX_SIZE * TEX_SIZE);
+    const c1 = new Uint32Array(TEX_SIZE * TEX_SIZE);
+    for (let y = 0; y < TEX_SIZE; y++) {
+      for (let x = 0; x < TEX_SIZE; x++) {
+        const isLight = x >= 23 && x <= 40 && y >= 23 && y <= 40;
+        if (isLight) c0[y * TEX_SIZE + x] = packColor(215, 224, 210);
+        else {
+          const b = (x % 32 === 0 || y % 32 === 0) ? 26 : 42;
+          c0[y * TEX_SIZE + x] = packColor(b, b + 2, b + 6);
+        }
+        const n = (rand() - 0.5) * 12;
+        c1[y * TEX_SIZE + x] = packColor(38 + n, 18 + n, 20 + n);
+      }
+    }
+    ceilTextures[0] = c0;
+    ceilTextures[1] = c1;
+  }
+
+  // ============================================================================
+  // 7. SPRITES 64x64 PROCEDURAIS: 8 MONSTROS (WALK, ATTACK, PAIN, DEATH) + ITENS
+  // ============================================================================
+  const spriteBank = {};
+  const spriteCanvasBank = {};
+
+  function makeSprite(key, drawFn) {
+    const c = document.createElement("canvas");
+    c.width = TEX_SIZE;
+    c.height = TEX_SIZE;
+    const g = c.getContext("2d");
+    drawFn(g);
+    spriteCanvasBank[key] = c;
+    const id = g.getImageData(0, 0, TEX_SIZE, TEX_SIZE).data;
+    const out = new Uint32Array(TEX_SIZE * TEX_SIZE);
+    for (let i = 0; i < TEX_SIZE * TEX_SIZE; i++) {
+      if (id[i * 4 + 3] > 128) out[i] = packColor(id[i * 4], id[i * 4 + 1], id[i * 4 + 2]);
+      else out[i] = 0;
+    }
+    spriteBank[key] = out;
+  }
+
+  function buildSprites() {
+    for (let f = 0; f < 5; f++) {
+      const legOff = f === 0 ? 0 : f === 1 ? 3 : -2;
+      const atkGlow = f === 2;
+      const isPain = f === 3;
+      const isDead = f === 4;
+
+      makeSprite(`zombieman_${f}`, g => {
+        if (isDead) {
+          g.fillStyle = "#4d593c"; g.fillRect(12, 52, 38, 10);
+          g.fillStyle = "#b81d1d"; g.fillRect(18, 54, 24, 6);
+          g.fillStyle = "#c9967a"; g.fillRect(42, 53, 10, 8);
+          return;
+        }
+        g.fillStyle = isPain ? "#ff7777" : "#5c6b48"; g.fillRect(21, 20, 22, 24);
+        g.fillStyle = "#3a452d"; g.fillRect(22, 44 - legOff, 8, 18); g.fillRect(34, 44 + legOff, 8, 18);
+        g.fillStyle = isPain ? "#ffaaaa" : "#c9967a"; g.fillRect(25, 9, 14, 12);
+        g.fillStyle = "#527838"; g.fillRect(25, 8, 14, 4);
+        g.fillStyle = "#ff2222"; g.fillRect(28, 14, 2, 2); g.fillRect(34, 14, 2, 2);
+        g.fillStyle = "#222"; g.fillRect(18, 28, 28, 5);
+        if (atkGlow) { g.fillStyle = "#ffdf4d"; g.fillRect(44, 26, 6, 8); }
+      });
+
+      makeSprite(`imp_${f}`, g => {
+        if (isDead) {
+          g.fillStyle = "#693b26"; g.fillRect(10, 52, 42, 10);
+          g.fillStyle = "#b81d1d"; g.fillRect(16, 54, 28, 6);
+          return;
+        }
+        g.fillStyle = isPain ? "#ff8866" : "#7d4930";
+        g.beginPath(); g.ellipse(32, 32, 13, 18, 0, 0, Math.PI * 2); g.fill();
+        g.fillRect(21, 44 - legOff, 8, 18); g.fillRect(35, 44 + legOff, 8, 18);
+        g.beginPath(); g.arc(32, 15, 10, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#e8d8c0";
+        g.fillRect(24, 4, 3, 6); g.fillRect(37, 4, 3, 6);
+        g.fillStyle = "#ff2e1a"; g.fillRect(27, 13, 3, 3); g.fillRect(34, 13, 3, 3);
+        if (atkGlow) {
+          g.fillStyle = "#ff9429";
+          g.beginPath(); g.arc(14, 25, 6, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(50, 25, 6, 0, Math.PI * 2); g.fill();
+        }
+      });
+
+      makeSprite(`pinky_${f}`, g => {
+        if (isDead) {
+          g.fillStyle = "#a8465e"; g.fillRect(10, 50, 44, 12);
+          g.fillStyle = "#b81d1d"; g.fillRect(18, 53, 28, 7);
+          return;
+        }
+        g.fillStyle = isPain ? "#ff99b0" : "#c95b76";
+        g.beginPath(); g.ellipse(32, 35, 19, 16, 0, 0, Math.PI * 2); g.fill();
+        g.fillRect(16, 44 - legOff, 11, 18); g.fillRect(37, 44 + legOff, 11, 18);
+        g.fillStyle = "#e0708b"; g.fillRect(20, 18, 24, 18);
+        g.fillStyle = "#ffe640"; g.fillRect(23, 21, 4, 4); g.fillRect(37, 21, 4, 4);
+        g.fillStyle = "#3a0a14"; g.fillRect(22, 28, 20, atkGlow ? 12 : 8);
+        g.fillStyle = "#fff"; g.fillRect(24, 28, 3, 4); g.fillRect(31, 28, 3, 4); g.fillRect(37, 28, 3, 4);
+      });
+
+      makeSprite(`cacodemon_${f}`, g => {
+        if (isDead) {
+          g.fillStyle = "#8a1919"; g.fillRect(10, 50, 44, 12);
+          g.fillStyle = "#2233aa"; g.fillRect(18, 53, 26, 7);
+          return;
+        }
+        const hover = f === 1 ? -2 : 0;
+        g.fillStyle = isPain ? "#ff7777" : "#b82222";
+        g.beginPath(); g.arc(32, 30 + hover, 22, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#df3b2b";
+        g.beginPath(); g.arc(32, 27 + hover, 17, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#e8dfc5";
+        g.fillRect(22, 6 + hover, 4, 6); g.fillRect(30, 4 + hover, 4, 6); g.fillRect(38, 6 + hover, 4, 6);
+        g.fillStyle = "#32ff6a";
+        g.beginPath(); g.arc(32, 22 + hover, 6, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#190a36"; g.fillRect(19, 32 + hover, 26, atkGlow ? 14 : 10);
+        if (atkGlow) { g.fillStyle = "#63eaff"; g.fillRect(24, 35 + hover, 16, 6); }
+      });
+
+      makeSprite(`baron_${f}`, g => {
+        if (isDead) {
+          g.fillStyle = "#912c40"; g.fillRect(8, 49, 48, 13);
+          g.fillStyle = "#38d96a"; g.fillRect(18, 53, 26, 7);
+          return;
+        }
+        g.fillStyle = isPain ? "#ff889e" : "#b83b52";
+        g.beginPath(); g.ellipse(32, 30, 18, 18, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#5c342e"; g.fillRect(17, 44 - legOff, 11, 19); g.fillRect(36, 44 + legOff, 11, 19);
+        g.fillStyle = "#cf4862";
+        g.beginPath(); g.arc(32, 13, 11, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#e8dec0"; g.fillRect(17, 2, 5, 9); g.fillRect(42, 2, 5, 9);
+        g.fillStyle = "#48ff7a";
+        g.beginPath(); g.arc(12, 30, atkGlow ? 7 : 5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(52, 30, atkGlow ? 7 : 5, 0, Math.PI * 2); g.fill();
+      });
+
+      makeSprite(`cyberdemon_${f}`, g => {
+        if (isDead) {
+          g.fillStyle = "#7a3529"; g.fillRect(6, 48, 52, 14);
+          g.fillStyle = "#b81d1d"; g.fillRect(14, 52, 34, 8);
+          return;
+        }
+        g.fillStyle = isPain ? "#ff8877" : "#9c4738";
+        g.fillRect(13, 16, 38, 30);
+        g.fillRect(16, 46 - legOff, 12, 17);
+        g.fillStyle = "#6c7682"; g.fillRect(36, 46 + legOff, 12, 17);
+        g.fillStyle = "#353b42"; g.fillRect(48, 22, 12, 16);
+        g.fillStyle = atkGlow ? "#ffff55" : "#ff4020"; g.fillRect(50, 34, 8, 5);
+        g.fillStyle = "#b55644"; g.fillRect(22, 5, 20, 12);
+        g.fillStyle = "#ddd3b8"; g.fillRect(12, 2, 10, 5); g.fillRect(42, 2, 10, 5);
+        g.fillStyle = "#ff2020"; g.fillRect(26, 9, 4, 3); g.fillRect(34, 9, 4, 3);
+      });
+
+      makeSprite(`stalker_${f}`, g => {
+        if (isDead) {
+          g.fillStyle = "#17141f"; g.fillRect(12, 54, 40, 8);
+          return;
+        }
+        g.fillStyle = isPain ? "#63eaff" : "#17141f";
+        g.beginPath(); g.ellipse(32, 33, 14, 24, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#292238";
+        g.fillRect(22, 14, 20, 36);
+        g.fillStyle = atkGlow ? "#ff2a2a" : "#63eaff";
+        g.fillRect(26, 17, 4, 3); g.fillRect(34, 17, 4, 3);
+        g.fillStyle = "#483d63";
+        g.fillRect(15, 24 + legOff, 6, 16); g.fillRect(43, 24 - legOff, 6, 16);
+      });
+
+      makeSprite(`lostsoul_${f}`, g => {
+        if (isDead) {
+          g.fillStyle = "#7a6f62"; g.fillRect(22, 54, 20, 8);
+          return;
+        }
+        const hover = f === 1 ? -3 : 0;
+        g.fillStyle = "#ff6a1a";
+        g.beginPath(); g.arc(32, 26 + hover, 17, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#ffcf40";
+        g.beginPath(); g.arc(32, 28 + hover, 13, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#e6dcc8";
+        g.beginPath(); g.arc(32, 32 + hover, 10, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#1a0a0a";
+        g.fillRect(26, 29 + hover, 4, 4); g.fillRect(34, 29 + hover, 4, 4);
+        g.fillRect(27, 37 + hover, 10, 4);
+      });
+    }
+
+    // Objetos e Armadilhas
+    makeSprite("barrel", g => {
+      g.fillStyle = "#455248"; g.fillRect(20, 26, 24, 36);
+      g.fillStyle = "#627366"; g.fillRect(22, 28, 20, 32);
+      g.fillStyle = "#2b332d"; g.fillRect(19, 36, 26, 3); g.fillRect(19, 49, 26, 3);
+      g.fillStyle = "#4dff38"; g.fillRect(23, 23, 18, 4);
+    });
+    makeSprite("pipe", g => {
+      g.fillStyle = "#5c6670"; g.fillRect(26, 8, 12, 54);
+      g.fillStyle = "#8c98a4"; g.fillRect(28, 8, 4, 54);
+      g.fillStyle = "#d93829"; g.fillRect(24, 28, 16, 6);
+    });
+    makeSprite("mine", g => {
+      g.fillStyle = "#333940"; g.fillRect(22, 50, 20, 8);
+      g.fillStyle = "#ff2e2e"; g.fillRect(29, 47, 6, 4);
+    });
+    makeSprite("audiolog", g => {
+      g.fillStyle = "#1e293b"; g.fillRect(22, 42, 20, 14);
+      g.fillStyle = "#38bdf8"; g.fillRect(25, 45, 14, 5);
+      g.fillStyle = "#fbbf24"; g.fillRect(25, 52, 6, 2);
+    });
+    makeSprite("hazard_icon", g => {
+      g.fillStyle = "#22c55e"; g.fillRect(12, 20, 40, 28);
+      g.fillStyle = "#f97316"; g.fillRect(18, 26, 28, 16);
+    });
+
+    // Armas visíveis no chão
+    makeSprite("drop_shotgun", g => {
+      g.fillStyle = "#7a4928"; g.fillRect(8, 46, 16, 7);
+      g.fillStyle = "#454c54"; g.fillRect(22, 44, 34, 5);
+      g.fillStyle = "#ffe066"; g.fillRect(24, 42, 6, 2);
+    });
+    makeSprite("drop_ssg", g => {
+      g.fillStyle = "#6e3c1e"; g.fillRect(8, 45, 18, 8);
+      g.fillStyle = "#2e3338"; g.fillRect(24, 42, 32, 7);
+      g.fillStyle = "#8c96a0"; g.fillRect(24, 42, 32, 2);
+    });
+    makeSprite("drop_chaingun", g => {
+      g.fillStyle = "#2f353b"; g.fillRect(12, 41, 20, 12);
+      g.fillStyle = "#6d7782";
+      g.fillRect(32, 42, 24, 3); g.fillRect(32, 46, 24, 3); g.fillRect(32, 50, 24, 3);
+      g.fillStyle = "#ffcf48"; g.fillRect(18, 52, 10, 6);
+    });
+    makeSprite("drop_rocket", g => {
+      g.fillStyle = "#4d593e"; g.fillRect(10, 41, 44, 10);
+      g.fillStyle = "#d93829"; g.fillRect(48, 40, 8, 12);
+      g.fillStyle = "#ffcf48"; g.fillRect(22, 51, 8, 6);
+    });
+    makeSprite("drop_plasma", g => {
+      g.fillStyle = "#4c5661"; g.fillRect(12, 42, 40, 10);
+      g.fillStyle = "#38bdf8"; g.fillRect(22, 44, 22, 5);
+      g.fillStyle = "#bae6fd"; g.fillRect(26, 45, 14, 3);
+    });
+    makeSprite("drop_bfg", g => {
+      g.fillStyle = "#2f363d"; g.fillRect(8, 38, 48, 16);
+      g.fillStyle = "#39ff5a"; g.fillRect(24, 42, 22, 8);
+      g.fillStyle = "#ffffff"; g.fillRect(28, 44, 14, 4);
+    });
+
+    // Pickups & Munições
+    makeSprite("medkit", g => {
+      g.fillStyle = "#e6e6e6"; g.fillRect(20, 38, 24, 18);
+      g.fillStyle = "#d92626"; g.fillRect(30, 41, 4, 12); g.fillRect(26, 45, 12, 4);
+    });
+    makeSprite("armor", g => {
+      g.fillStyle = "#2c8c42"; g.fillRect(18, 34, 28, 22);
+      g.fillStyle = "#52d96c"; g.fillRect(22, 37, 20, 11);
+    });
+    makeSprite("ammo_bull", g => {
+      g.fillStyle = "#7a6328"; g.fillRect(22, 42, 20, 14);
+      g.fillStyle = "#ffcf48"; g.fillRect(25, 45, 14, 4);
+    });
+    makeSprite("ammo_shel", g => {
+      g.fillStyle = "#b82525"; g.fillRect(21, 43, 22, 13);
+      g.fillStyle = "#ffdf4d"; g.fillRect(21, 52, 22, 4);
+    });
+    makeSprite("ammo_rckt", g => {
+      g.fillStyle = "#4a543c"; g.fillRect(25, 36, 14, 20);
+      g.fillStyle = "#d93829"; g.fillRect(27, 30, 10, 6);
+    });
+    makeSprite("ammo_cell", g => {
+      g.fillStyle = "#2d3748"; g.fillRect(22, 39, 20, 17);
+      g.fillStyle = "#38bdf8"; g.fillRect(25, 42, 14, 11);
+    });
+    makeSprite("battery", g => {
+      g.fillStyle = "#1e293b"; g.fillRect(24, 38, 16, 18);
+      g.fillStyle = "#facc15"; g.fillRect(26, 41, 12, 12);
+      g.fillStyle = "#94a3b8"; g.fillRect(29, 35, 6, 3);
+    });
+    makeSprite("supplies", g => {
+      g.fillStyle = "#5c4328"; g.fillRect(18, 36, 28, 20);
+      g.fillStyle = "#38bdf8"; g.fillRect(22, 47, 7, 7);
+      g.fillStyle = "#f97316"; g.fillRect(33, 47, 9, 7);
+    });
+    makeSprite("parts", g => {
+      g.fillStyle = "#475569"; g.fillRect(20, 40, 24, 16);
+      g.fillStyle = "#cbd5e1"; g.fillRect(24, 43, 8, 8);
+      g.fillStyle = "#fbbf24"; g.fillRect(34, 45, 7, 7);
+    });
+    makeSprite("key_blue", g => {
+      g.fillStyle = "#2563eb"; g.fillRect(22, 36, 20, 22);
+      g.fillStyle = "#93c5fd"; g.fillRect(25, 39, 14, 6);
+    });
+  }
+
+  // ============================================================================
+  // 8. DEFINIÇÃO DAS 8 ARMAS (COM 4 MUNIÇÕES), 8 MONSTROS E 10 SETORES
+  // ============================================================================
+  const WEAPONS = [
+    { id: 0, name: "CHAINSAW",        ammoType: "fuel", dmg: 22,  cd: 0.09, cost: 0,  pellets: 1, spread: 0.08, range: 1.85,sfx: "chainsaw", color: "#c8cfd6", stealth: false },
+    { id: 1, name: "PISTOL",          ammoType: "bull", dmg: 28,  cd: 0.24, cost: 1,  pellets: 1, spread: 0.02, range: 22,  sfx: "pistol",   color: "#9aa4ad", stealth: false },
+    { id: 2, name: "SHOTGUN",         ammoType: "shel", dmg: 88,  cd: 0.72, cost: 1,  pellets: 7, spread: 0.13, range: 18,  sfx: "shotgun",  color: "#6b5038", stealth: false, dropKey: "drop_shotgun" },
+    { id: 3, name: "SUPER SHOTGUN",   ammoType: "shel", dmg: 175, cd: 1.05, cost: 2,  pellets: 14,spread: 0.21, range: 15,  sfx: "ssg",      color: "#523826", stealth: false, dropKey: "drop_ssg" },
+    { id: 4, name: "CHAINGUN",        ammoType: "bull", dmg: 26,  cd: 0.10, cost: 1,  pellets: 1, spread: 0.05, range: 22,  sfx: "chaingun", color: "#55606b", stealth: false, dropKey: "drop_chaingun" },
+    { id: 5, name: "ROCKET LAUNCHER", ammoType: "rckt", dmg: 210, cd: 0.85, cost: 1,  pellets: 1, spread: 0.00, range: 26,  sfx: "rocket",   color: "#4d593e", stealth: false, dropKey: "drop_rocket", proj: "rocket" },
+    { id: 6, name: "PLASMA RIFLE",    ammoType: "cell", dmg: 44,  cd: 0.13, cost: 1,  pellets: 1, spread: 0.02, range: 26,  sfx: "plasma",   color: "#38bdf8", stealth: false, dropKey: "drop_plasma", proj: "plasma" },
+    { id: 7, name: "BFG-9000",        ammoType: "cell", dmg: 420, cd: 1.25, cost: 15, pellets: 1, spread: 0.00, range: 28,  sfx: "bfg",      color: "#45ff6a", stealth: false, dropKey: "drop_bfg",    proj: "bfg" }
+  ];
+
+  const ENEMY_TYPES = {
+    zombieman:  { name: "Zombieman",  hp: 45,  speed: 1.25, dmg: 9,  range: 8.5, cd: 1.35, painChance: 0.75, score: 100, radius: 0.28, dropWeapon: 2 },
+    imp:        { name: "Imp",        hp: 75,  speed: 1.55, dmg: 14, range: 7.5, cd: 1.20, painChance: 0.65, score: 150, radius: 0.30, dropWeapon: 2 },
+    pinky:      { name: "Pinky",      hp: 130, speed: 2.40, dmg: 20, range: 1.15,cd: 0.85, painChance: 0.45, score: 220, radius: 0.34, dropWeapon: 3 },
+    cacodemon:  { name: "Cacodemon",  hp: 210, speed: 1.40, dmg: 24, range: 8.0, cd: 1.30, painChance: 0.40, score: 350, radius: 0.36, dropWeapon: 4 },
+    baron:      { name: "Baron",      hp: 380, speed: 1.35, dmg: 32, range: 8.5, cd: 1.25, painChance: 0.20, score: 600, radius: 0.38, dropWeapon: 5 },
+    cyberdemon: { name: "Cyberdemon", hp: 950, speed: 1.45, dmg: 45, range: 10.0,cd: 1.10, painChance: 0.08, score: 1500,radius: 0.42, dropWeapon: 7 },
+    stalker:    { name: "Stalker",    hp: 95,  speed: 2.65, dmg: 24, range: 1.15,cd: 0.90, painChance: 0.50, score: 280, radius: 0.28, dropWeapon: 6 },
+    lostsoul:   { name: "Lost Soul",  hp: 55,  speed: 2.95, dmg: 16, range: 1.10,cd: 0.80, painChance: 0.80, score: 180, radius: 0.26, dropWeapon: 2 }
+  };
+
+  const LEVELS = [
+    { name: "01 - HANGAR UAC",          size: 20, wallA: TILE.WALL_TECH,  wallB: TILE.WALL_RUST,  floor: 0, ceil: 0, count: 8,  pool: ["zombieman", "imp", "stalker"], floorWeapons: [2, 4] },
+    { name: "02 - USINA NUCLEAR",       size: 22, wallA: TILE.WALL_TECH,  wallB: TILE.WALL_RUST,  floor: 1, ceil: 0, count: 10, pool: ["zombieman", "imp", "pinky", "stalker"], floorWeapons: [3, 5] },
+    { name: "03 - REFINARIA TÓXICA",    size: 24, wallA: TILE.WALL_RUST,  wallB: TILE.WALL_TECH,  floor: 1, ceil: 0, count: 12, pool: ["imp", "pinky", "cacodemon", "lostsoul"], floorWeapons: [4, 6] },
+    { name: "04 - CENTRO DE COMANDO",   size: 24, wallA: TILE.WALL_TECH,  wallB: TILE.WALL_RUST,  floor: 0, ceil: 0, count: 14, pool: ["zombieman", "imp", "pinky", "cacodemon", "stalker"], floorWeapons: [3, 6] },
+    { name: "05 - LABORATÓRIO PHOBOS",  size: 26, wallA: TILE.WALL_RUST,  wallB: TILE.WALL_HELL,  floor: 1, ceil: 1, count: 15, pool: ["imp", "pinky", "cacodemon", "lostsoul"], boss: "baron", floorWeapons: [5, 6] },
+    { name: "06 - CAVERNA DE LAVA",     size: 26, wallA: TILE.WALL_HELL,  wallB: TILE.WALL_RUST,  floor: 2, ceil: 1, count: 17, pool: ["imp", "pinky", "cacodemon", "baron", "lostsoul"], floorWeapons: [6, 7] },
+    { name: "07 - CATACUMBAS DE OSSOS", size: 28, wallA: TILE.WALL_HELL,  wallB: TILE.WALL_DEMON, floor: 2, ceil: 1, count: 19, pool: ["pinky", "cacodemon", "baron", "stalker"], floorWeapons: [5, 7] },
+    { name: "08 - FORTALEZA DE SANGUE", size: 28, wallA: TILE.WALL_HELL,  wallB: TILE.WALL_DEMON, floor: 2, ceil: 1, count: 21, pool: ["imp", "cacodemon", "baron", "lostsoul"], floorWeapons: [6, 7] },
+    { name: "09 - ABISMO DE ENXOFRE",   size: 30, wallA: TILE.WALL_DEMON, wallB: TILE.WALL_HELL,  floor: 2, ceil: 1, count: 23, pool: ["pinky", "cacodemon", "baron", "stalker"], boss: "cyberdemon", floorWeapons: [5, 7] },
+    { name: "10 - TRONO DO CYBERDEMON", size: 32, wallA: TILE.WALL_DEMON, wallB: TILE.WALL_HELL,  floor: 2, ceil: 1, count: 24, pool: ["cacodemon", "baron", "lostsoul", "stalker"], boss: "cyberdemon", floorWeapons: [6, 7] }
+  ];
+
+  const AUDIO_LOGS = [
+    "REGISTRO UAC #01: 'Os Stalkers congelam sob a luz direta. Nunca deixe a bateria zerar!'",
+    "REGISTRO UAC #02: 'Se um Imp acertar um Baron por acidente, eles brigam entre si (Infighting)!'",
+    "REGISTRO UAC #03: 'Baleie as tubulações de vapor para atordoar hordas inteiras sem gastar balas.'",
+    "REGISTRO UAC #04: 'Se um Pinky ou Stalker agarrar você, pressione [X] para usar a Faca Shiv!'"
+  ];
+
+  // ============================================================================
+  // 9. ESTADO DO JOGO, CACHE DE INIMIGOS VIVOS & SAVE EM LOCALSTORAGE
+  // ============================================================================
+  const SAVE_KEY = "shooting_is_war_doom93_v1";
+  const UNLOCK_KEY = "shooting_is_war_unlocked_level_v1";
+
+  let assetsBuilt = false;
+  let rafId = null;
+  let running = false;
+  let menuPreviewActive = true;
+  let paused = false;
+  let automapOpen = false;
+  let minimapZoom = 4;
+
+  let gameMode = "campaign";
+  let hordeWave = 1;
+  let currentLevelIdx = 0;
+  let maxUnlockedLevel = 0;
+  let diffMult = 1.15;
+  let mapSize = 20;
+  let grid = [];
+  let explored = [];
+  let doors = {};
+
+  let player = null;
+  const enemies = [];
+  const pickups = [];
+  const projectiles = [];
+  const particles = [];
+  const fireZones = [];
+  const noiseRipples = [];
+  const renderList = [];
+  const glowPoints = [];
+
+  let aliveEnemiesCount = 0;
+  let levelTotalEnemies = 0;
+  let levelTotalItems = 0;
+  let levelItemsCollected = 0;
+  let levelStartTime = 0;
+  let hazardTick = 0;
+  let radarRevealTimer = 0;
+  let exitUnlocked = false;
+  let exitPos = null;
+
+  let bannerText = "";
+  let bannerTimer = 0;
+  let faceLook = 0;
+  let faceTimer = 0;
+  let faceGrin = 0;
+  let facePainTimer = 0;
+  let faceHitDir = 0;
+  let elapsed = 0;
+
+  const keys = {};
+  const mouseState = { x: null, y: null, normX: 0.5, inside: false, leftDown: false, rightDown: false };
+
+  function stopLoop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function clearInputs() {
+    for (const k in keys) keys[k] = false;
+    mouseState.leftDown = false;
+    mouseState.rightDown = false;
+    if (player) player.listenMode = false;
+  }
+
+  function setPaused(state) {
+    paused = state;
+    if (state) clearInputs();
+    else lastTime = performance.now();
+  }
+
+  function loadUnlockedLevel() {
+    try {
+      const raw = localStorage.getItem(UNLOCK_KEY);
+      const parsed = raw !== null ? parseInt(raw, 10) : 0;
+      maxUnlockedLevel = Number.isFinite(parsed) ? Math.max(0, Math.min(LEVELS.length - 1, parsed)) : 0;
+    } catch (_) {
+      maxUnlockedLevel = 0;
+    }
+    syncLevelSelectUI();
+  }
+
+  function saveUnlockedLevel(lvl) {
+    maxUnlockedLevel = Math.max(maxUnlockedLevel, Math.max(0, Math.min(LEVELS.length - 1, lvl)));
+    try {
+      localStorage.setItem(UNLOCK_KEY, String(maxUnlockedLevel));
+    } catch (_) {}
+    syncLevelSelectUI();
+  }
+
+  function syncLevelSelectUI() {
+    const sel = document.getElementById("levelSelect");
+    if (!sel) return;
+    Array.from(sel.options).forEach((opt, idx) => {
+      const baseLabel = LEVELS[idx] ? LEVELS[idx].name : `0${idx + 1}`;
+      if (idx <= maxUnlockedLevel) {
+        opt.disabled = false;
+        opt.textContent = baseLabel;
+      } else {
+        opt.disabled = true;
+        opt.textContent = `${baseLabel} 🔒 BLOQUEADO - LIMPE O ANDAR ANTERIOR`;
+      }
+    });
+    if (parseInt(sel.value, 10) > maxUnlockedLevel) {
+      sel.value = String(maxUnlockedLevel);
+    }
+  }
+
+  function ensureAssetsBuilt() {
+    if (assetsBuilt) return;
+    buildTextures();
+    buildSprites();
+    assetsBuilt = true;
+  }
+
+  function saveProgress(targetLevelIdx = currentLevelIdx) {
+    try {
+      const safeLvl = Math.max(0, Math.min(LEVELS.length - 1, targetLevelIdx));
+      const payload = {
+        levelIdx: safeLvl,
+        diffMult,
+        hp: player.hp,
+        armor: player.armor,
+        ammos: player.ammos,
+        fuel: player.fuel,
+        supplies: player.supplies,
+        parts: player.parts,
+        shivs: player.shivs,
+        unlocked: player.unlocked,
+        upgrades: player.upgrades,
+        score: player.score,
+        kills: player.kills,
+        stealthKills: player.stealthKills
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function checkSavedGame() {
+    loadUnlockedLevel();
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) document.getElementById("loadSaveBtn").style.display = "inline-block";
+    } catch (_) {}
+  }
+
+  function doorKey(x, y) { return `${x},${y}`; }
+
+  function registerDoor(x, y, lockType = null) {
+    const tileId = lockType === "blue" ? TILE.DOOR_BLUE :
+                   lockType === "yellow" ? TILE.DOOR_YELLOW :
+                   lockType === "red" ? TILE.DOOR_RED : TILE.DOOR;
+    grid[y][x] = tileId;
+    doors[doorKey(x, y)] = { x, y, open: 0, target: 0, timer: 0, lock: lockType };
+  }
+
+  function openDoorAt(x, y, playSoundFlag = true) {
+    const d = doors[doorKey(x, y)];
+    if (!d) return false;
+    if (d.lock && !player.keys[d.lock]) {
+      if (playSoundFlag) {
+        sfx("locked", x + 0.5, y + 0.5);
+        const label = d.lock === "blue" ? "AZUL" : d.lock === "yellow" ? "AMARELO" : "VERMELHO";
+        showBanner(`PORTA TRANCADA! REQUER CARTÃO DE ACESSO ${label}`);
+      }
+      return false;
+    }
+    if (d.target === 0 && d.open < 0.25 && playSoundFlag) sfx("door", x + 0.5, y + 0.5);
+    d.target = 1;
+    d.timer = 3.2;
+    return true;
+  }
+
+  // ============================================================================
+  // 10. GERAÇÃO DE MASMORRA / ARENA HORDA (COM REUSO DE ARRAYS E EXIT ACESSÍVEL)
+  // ============================================================================
+  function buildDungeon(levelIdx) {
+    const cfg = gameMode === "horde"
+      ? { name: `HORDA · ONDA ${hordeWave}`, size: 22, wallA: TILE.WALL_HELL, wallB: TILE.WALL_DEMON, floor: 2, ceil: 1, count: 6 + hordeWave * 3, pool: ["zombieman", "imp", "pinky", "cacodemon", "stalker", "lostsoul"], boss: hordeWave % 3 === 0 ? "baron" : null, floorWeapons: [2, 3, 4, 5, 6, 7] }
+      : LEVELS[levelIdx];
+
+    mapSize = cfg.size;
+    grid = Array.from({ length: mapSize }, () => {
+      const row = new Uint8Array(mapSize);
+      row.fill(cfg.wallA);
+      return row;
+    });
+    explored = Array.from({ length: mapSize }, () => new Uint8Array(mapSize));
+    doors = {};
+
+    // Reutiliza arrays dinâmicos com .length = 0 para evitar Garbage Collection
+    enemies.length = 0;
+    pickups.length = 0;
+    projectiles.length = 0;
+    particles.length = 0;
+    fireZones.length = 0;
+    noiseRipples.length = 0;
+
+    aliveEnemiesCount = 0;
+    levelItemsCollected = 0;
+    levelStartTime = elapsed;
+    radarRevealTimer = 0;
+    exitUnlocked = false;
+    exitPos = null;
+
+    player.keys = { blue: false, yellow: false, red: false };
+    player.vx = 0;
+    player.vy = 0;
+
+    const rooms = [];
+    const targetRooms = gameMode === "horde" ? 4 : 7 + Math.floor(levelIdx * 0.7);
+
+    for (let attempt = 0; attempt < 200 && rooms.length < targetRooms; attempt++) {
+      const rw = gameMode === "horde" ? 5 : 3 + Math.floor(Math.random() * 3);
+      const rh = gameMode === "horde" ? 5 : 3 + Math.floor(Math.random() * 3);
+      const rx = 2 + Math.floor(Math.random() * (mapSize - rw - 4));
+      const ry = 2 + Math.floor(Math.random() * (mapSize - rh - 4));
+
+      let overlap = false;
+      for (const r of rooms) {
+        if (rx - 1 <= r.x + r.w && rx + rw + 1 >= r.x &&
+            ry - 1 <= r.y + r.h && ry + rh + 1 >= r.y) {
+          overlap = true;
+          break;
+        }
+      }
+      if (overlap) continue;
+
+      const wallType = Math.random() < 0.65 ? cfg.wallA : cfg.wallB;
+      for (let yy = ry - 1; yy <= ry + rh; yy++) {
+        for (let xx = rx - 1; xx <= rx + rw; xx++) {
+          if (yy === ry - 1 || yy === ry + rh || xx === rx - 1 || xx === rx + rw) {
+            if (grid[yy][xx] !== TILE.EMPTY) grid[yy][xx] = wallType;
+          } else {
+            grid[yy][xx] = TILE.EMPTY;
+          }
+        }
+      }
+      rooms.push({ x: rx, y: ry, w: rw, h: rh, cx: Math.floor(rx + rw / 2), cy: Math.floor(ry + rh / 2) });
+    }
+
+    if (rooms.length < 2) {
+      for (let y = 2; y < mapSize - 2; y++) {
+        for (let x = 2; x < mapSize - 2; x++) grid[y][x] = TILE.EMPTY;
+      }
+      rooms.push({ x: 2, y: 2, w: 4, h: 4, cx: 4, cy: 4 });
+      rooms.push({ x: mapSize - 6, y: mapSize - 6, w: 4, h: 4, cx: mapSize - 4, cy: mapSize - 4 });
+    }
+
+    for (let i = 1; i < rooms.length; i++) {
+      let x = rooms[i - 1].cx;
+      let y = rooms[i - 1].cy;
+      const tx = rooms[i].cx;
+      const ty = rooms[i].cy;
+      while (x !== tx) { grid[y][x] = TILE.EMPTY; x += x < tx ? 1 : -1; }
+      while (y !== ty) { grid[y][x] = TILE.EMPTY; y += y < ty ? 1 : -1; }
+    }
+
+    const doorCandidates = [];
+    for (let y = 2; y < mapSize - 2; y++) {
+      for (let x = 2; x < mapSize - 2; x++) {
+        if (grid[y][x] !== TILE.EMPTY) continue;
+        if (Math.hypot(x - rooms[0].cx, y - rooms[0].cy) < 2.4) continue;
+        const nSolid = grid[y - 1][x] !== TILE.EMPTY && !isDoorTile(grid[y - 1][x]);
+        const sSolid = grid[y + 1][x] !== TILE.EMPTY && !isDoorTile(grid[y + 1][x]);
+        const wSolid = grid[y][x - 1] !== TILE.EMPTY && !isDoorTile(grid[y][x - 1]);
+        const eSolid = grid[y][x + 1] !== TILE.EMPTY && !isDoorTile(grid[y][x + 1]);
+        const horizDoor = nSolid && sSolid && grid[y][x - 1] === TILE.EMPTY && grid[y][x + 1] === TILE.EMPTY;
+        const vertDoor  = wSolid && eSolid && grid[y - 1][x] === TILE.EMPTY && grid[y + 1][x] === TILE.EMPTY;
+        if ((horizDoor || vertDoor) && Math.random() < 0.45) {
+          doorCandidates.push({ x, y });
+        }
+      }
+    }
+
+    let placedBlueDoor = false;
+    for (const dc of doorCandidates) {
+      if (!placedBlueDoor && gameMode === "campaign" && Math.hypot(dc.x - rooms[0].cx, dc.y - rooms[0].cy) > 5) {
+        registerDoor(dc.x, dc.y, "blue");
+        placedBlueDoor = true;
+      } else {
+        registerDoor(dc.x, dc.y, null);
+      }
+    }
+
+    const startRoom = rooms[0];
+    player.x = startRoom.cx + 0.5;
+    player.y = startRoom.cy + 0.5;
+    player.angle = 0;
+
+    // Bancada de Engenharia (TILE.WORKBENCH) na sala inicial
+    let placedBench = false;
+    for (const [dx, dy] of [[0,-1],[0,1],[-1,0],[1,0]]) {
+      const bx = startRoom.cx + dx * Math.ceil(startRoom.w / 2);
+      const by = startRoom.cy + dy * Math.ceil(startRoom.h / 2);
+      if (bx > 0 && bx < mapSize - 1 && by > 0 && by < mapSize - 1 && isDestructibleWallTile(grid[by][bx])) {
+        grid[by][bx] = TILE.WORKBENCH;
+        placedBench = true;
+        break;
+      }
+    }
+    if (!placedBench && startRoom.cy - 2 > 0) grid[startRoom.cy - 2][startRoom.cx] = TILE.WORKBENCH;
+
+    // BFS para células alcançáveis
+    const distMap = Array.from({ length: mapSize }, () => Array(mapSize).fill(-1));
+    const queue = [[startRoom.cx, startRoom.cy]];
+    distMap[startRoom.cy][startRoom.cx] = 0;
+    const reachableCells = [];
+
+    while (queue.length > 0) {
+      const [cx, cy] = queue.shift();
+      const d = distMap[cy][cx];
+      if (Math.hypot(cx + 0.5 - player.x, cy + 0.5 - player.y) > 2.5) {
+        reachableCells.push({ x: cx, y: cy, dist: d });
+      }
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx > 0 && nx < mapSize - 1 && ny > 0 && ny < mapSize - 1) {
+          const cell = grid[ny][nx];
+          if ((cell === TILE.EMPTY || isDoorTile(cell)) && distMap[ny][nx] === -1) {
+            distMap[ny][nx] = d + 1;
+            queue.push([nx, ny]);
+          }
+        }
+      }
+    }
+
+    reachableCells.sort((a, b) => b.dist - a.dist);
+
+    // Garante que o EXIT fique em parede de frente para uma célula ampla e alcançável
+    if (gameMode === "campaign") {
+      let placedExit = false;
+      const openEnoughCells = reachableCells.filter(c => {
+        if (grid[c.y][c.x] !== TILE.EMPTY) return false;
+        let freeNeighbors = 0;
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          if (grid[c.y + dy][c.x + dx] === TILE.EMPTY) freeNeighbors++;
+        }
+        return freeNeighbors >= 2;
+      });
+      const candidatePool = openEnoughCells.length > 0 ? openEnoughCells : reachableCells;
+
+      for (const cell of candidatePool) {
+        if (grid[cell.y][cell.x] !== TILE.EMPTY) continue;
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const wx = cell.x + dx, wy = cell.y + dy;
+          if (wx > 0 && wx < mapSize - 1 && wy > 0 && wy < mapSize - 1) {
+            if (isDestructibleWallTile(grid[wy][wx])) {
+              grid[wy][wx] = TILE.EXIT_LOCKED;
+              exitPos = { x: wx, y: wy };
+              placedExit = true;
+              break;
+            }
+          }
+        }
+        if (placedExit) break;
+      }
+    }
+
+    const freeSpawnCells = reachableCells.filter(c => grid[c.y][c.x] === TILE.EMPTY);
+    for (let i = freeSpawnCells.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [freeSpawnCells[i], freeSpawnCells[j]] = [freeSpawnCells[j], freeSpawnCells[i]];
+    }
+
+    let cursor = 0;
+
+    if (placedBlueDoor && freeSpawnCells[cursor]) {
+      const kc = freeSpawnCells[cursor++];
+      pickups.push({ type: "key_blue", x: kc.x + 0.5, y: kc.y + 0.5, alive: true });
+    }
+
+    if (cfg.boss && reachableCells.length > 0) {
+      const bossCell = reachableCells.find(c => grid[c.y][c.x] === TILE.EMPTY) || reachableCells[0];
+      spawnEnemy(cfg.boss, bossCell.x + 0.5, bossCell.y + 0.5);
+    }
+
+    for (let i = 0; i < cfg.count && cursor < freeSpawnCells.length; i++, cursor++) {
+      const c = freeSpawnCells[cursor];
+      const kind = cfg.pool[Math.floor(Math.random() * cfg.pool.length)];
+      spawnEnemy(kind, c.x + 0.5, c.y + 0.5);
+    }
+    levelTotalEnemies = enemies.length;
+
+    const nearCells = [...freeSpawnCells].sort(
+      (a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y)
+    );
+    cfg.floorWeapons.forEach((wIdx, i) => {
+      const c = nearCells[i] || freeSpawnCells[cursor++];
+      if (c) pickups.push({ type: "weapon", weaponId: wIdx, x: c.x + 0.5, y: c.y + 0.5, alive: true });
+    });
+
+    const propCount = 5 + Math.floor(levelIdx * 0.5);
+    for (let i = 0; i < propCount && cursor < freeSpawnCells.length; i++, cursor++) {
+      const c = freeSpawnCells[cursor];
+      const type = i % 2 === 0 ? "barrel" : "pipe";
+      pickups.push({ type, x: c.x + 0.5, y: c.y + 0.5, hp: 20, alive: true });
+    }
+
+    if (freeSpawnCells[cursor]) {
+      const ac = freeSpawnCells[cursor++];
+      pickups.push({
+        type: "audiolog",
+        text: AUDIO_LOGS[levelIdx % AUDIO_LOGS.length],
+        x: ac.x + 0.5, y: ac.y + 0.5, alive: true
+      });
+    }
+
+    const itemCount = 15 + Math.floor(levelIdx * 0.6);
+    const ammoChoices = ["ammo_bull", "ammo_shel", "ammo_rckt", "ammo_cell"];
+    for (let i = 0; i < itemCount && cursor < freeSpawnCells.length; i++, cursor++) {
+      const c = freeSpawnCells[cursor];
+      const roll = Math.random();
+      let type = ammoChoices[i % ammoChoices.length];
+      if (roll < 0.18) type = "supplies";
+      else if (roll < 0.34) type = "parts";
+      else if (roll < 0.48) type = "battery";
+      else if (roll < 0.63) type = "medkit";
+      else if (roll < 0.76) type = "armor";
+      pickups.push({ type, x: c.x + 0.5, y: c.y + 0.5, alive: true });
+    }
+
+    levelTotalItems = pickups.filter(p => p.type !== "barrel" && p.type !== "pipe").length;
+    showBanner(gameMode === "horde" ? `MODO HORDA · ONDA ${hordeWave}` : `SETOR ${levelIdx + 1}/10 · ${cfg.name}`);
+  }
+
+  function spawnEnemy(kind, x, y) {
+    const base = ENEMY_TYPES[kind];
+    const hp = Math.round(base.hp * diffMult * (1 + (gameMode === "horde" ? hordeWave : currentLevelIdx) * 0.04));
+    enemies.push({
+      kind,
+      name: base.name,
+      x, y,
+      facing: Math.random() * Math.PI * 2,
+      hp, maxHp: hp,
+      speed: base.speed * (0.95 + diffMult * 0.08),
+      dmg: Math.round(base.dmg * diffMult),
+      range: base.range,
+      cd: base.cd,
+      painChance: base.painChance,
+      atkTimer: 0.5 + Math.random() * 0.8,
+      painTimer: 0,
+      hitFlash: 0,
+      stunTimer: 0,
+      animTimer: Math.random(),
+      animFrame: 0,
+      radius: base.radius,
+      score: base.score,
+      dropWeapon: base.dropWeapon,
+      alerted: gameMode === "horde",
+      targetEnemy: null,
+      investigatePos: null,
+      alive: true
+    });
+    aliveEnemiesCount++;
+  }
+
+  // Função única centralizada para morte de inimigos e desbloqueio do EXIT
+  function onEnemyKilled(e, stealthKill = false) {
+    if (!e.alive) return;
+    e.alive = false;
+    aliveEnemiesCount = Math.max(0, aliveEnemiesCount - 1);
+    player.kills++;
+
+    if (stealthKill) {
+      player.stealthKills++;
+      player.score += e.score * 2;
+      showBanner(`ABATE FURTIVO! +${e.score * 2} PTS (2X)`);
+    } else {
+      player.score += e.score;
+    }
+
+    sfx("enemy_die", e.x, e.y);
+
+    const r = Math.random();
+    if (r < 0.35 && e.dropWeapon) {
+      pickups.push({ type: "weapon", weaponId: e.dropWeapon, x: e.x, y: e.y, alive: true });
+    } else if (r < 0.62) {
+      pickups.push({ type: "supplies", x: e.x, y: e.y, alive: true });
+    } else if (r < 0.85) {
+      pickups.push({ type: "parts", x: e.x, y: e.y, alive: true });
+    }
+
+    if (gameMode === "campaign" && !exitUnlocked && aliveEnemiesCount === 0) {
+      exitUnlocked = true;
+      if (exitPos) grid[exitPos.y][exitPos.x] = TILE.EXIT_UNLOCKED;
+      sfx("switch");
+      showBanner("SETOR LIMPO! INTERRUPTOR EXIT DESTRAVADO!");
+    }
+  }
+
+  function showBanner(text) {
+    bannerText = text;
+    bannerTimer = 3.0;
+  }
+
+  function emitNoise(x, y, radius) {
+    noiseRipples.push({ x, y, r: 0.2, maxR: radius, life: 0.55 });
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      if (Math.hypot(e.x - x, e.y - y) <= radius) {
+        e.alerted = true;
+        e.investigatePos = { x, y };
+      }
+    }
+  }
+
+  // ============================================================================
+  // 11. COLISÃO E LINHA DE VISÃO (USANDO HELPERS SEMÂNTICOS)
+  // ============================================================================
+  function isPassable(x, y, radius = 0.24) {
+    const minX = Math.floor(x - radius);
+    const maxX = Math.floor(x + radius);
+    const minY = Math.floor(y - radius);
+    const maxY = Math.floor(y + radius);
+    for (let my = minY; my <= maxY; my++) {
+      for (let mx = minX; mx <= maxX; mx++) {
+        if (mx < 0 || mx >= mapSize || my < 0 || my >= mapSize) return false;
+        const tile = grid[my][mx];
+        if (tile === TILE.EMPTY) continue;
+        if (isDoorTile(tile)) {
+          const d = doors[doorKey(mx, my)];
+          if (d && d.open > 0.72) continue;
+        }
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasLineOfSight(x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const dist = Math.hypot(dx, dy);
+    const steps = Math.ceil(dist * 5);
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const mx = Math.floor(x1 + dx * t);
+      const my = Math.floor(y1 + dy * t);
+      const tile = grid[my][mx];
+      if (tile !== TILE.EMPTY) {
+        if (isDoorTile(tile)) {
+          const d = doors[doorKey(mx, my)];
+          if (d && d.open > 0.7) continue;
+        }
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // ============================================================================
+  // 12. CRAFTING & BANCADA TÁTICA INTERATIVA
+  // ============================================================================
+  function craftMolotov() {
+    if (player.supplies < 2) { showBanner("PRECISA DE 2 SUPRIMENTOS PARA MOLOTOV!"); return; }
+    player.supplies -= 2;
+    sfx("molotov", player.x, player.y);
+    const cos = Math.cos(player.angle);
+    const sin = Math.sin(player.angle);
+    projectiles.push({
+      owner: "player",
+      kind: "molotov_bottle",
+      x: player.x + cos * 0.4,
+      y: player.y + sin * 0.4,
+      vx: cos * 7.2,
+      vy: sin * 7.2,
+      dmg: 95,
+      splash: 2.5,
+      sourceKey: "molotov",
+      color: packColor(255, 145, 30),
+      life: 0.55
+    });
+    showBanner("MOLOTOV ARREMESSADO!");
+  }
+
+  function craftMedkit() {
+    if (player.hp >= 100) { showBanner("SAÚDE JÁ ESTÁ EM 100%"); return; }
+    if (player.supplies < 2) { showBanner("PRECISA DE 2 SUPRIMENTOS PARA MEDKIT!"); return; }
+    player.supplies -= 2;
+    player.hp = Math.min(100, player.hp + 45);
+    sfx("craft");
+    faceGrin = 1.2;
+    player.pickupFlash = 0.55;
+    showBanner("KIT MÉDICO CRIADO (+45% SAÚDE)");
+  }
+
+  function craftSilencer() {
+    const maxDur = 12 + player.upgrades.silencer * 4;
+    if (player.silencerDurability > 0) { showBanner(`SILENCIADOR ATIVO (${Math.ceil(player.silencerDurability)} TIROS)`); return; }
+    if (player.parts < 2) { showBanner("PRECISA DE 2 PEÇAS PARA SILENCIADOR!"); return; }
+    player.parts -= 2;
+    player.silencerDurability = maxDur;
+    player.silencerHeat = 0;
+    player.weapon = 1;
+    sfx("craft");
+    showBanner(`SILENCIADOR ACOPLADO NA PISTOLA (${maxDur} TIROS)`);
+  }
+
+  function craftMine() {
+    if (player.supplies < 2 || player.parts < 1) {
+      showBanner("MINA REQUER 2 SUPRIMENTOS + 1 PEÇA!");
+      return;
+    }
+    player.supplies -= 2;
+    player.parts -= 1;
+    pickups.push({ type: "mine", x: player.x, y: player.y, armTimer: 1.5, alive: true });
+    sfx("craft");
+    showBanner("MINA DE PROXIMIDADE PLANTADA NO CHÃO!");
+  }
+
+  function craftShiv() {
+    if (player.supplies < 1 || player.parts < 1) {
+      showBanner("SHIV REQUER 1 SUPRIMENTO + 1 PEÇA!");
+      return;
+    }
+    player.supplies -= 1;
+    player.parts -= 1;
+    player.shivs++;
+    sfx("craft");
+    showBanner(`FACA SHIV CRIADA (TOTAL: ${player.shivs}) [X: ESCAPAR]`);
+  }
+
+  function openWorkbenchUI() {
+    setPaused(true);
+    try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
+    refreshWorkbenchUI();
+    document.getElementById("workbenchOverlay").style.display = "flex";
+  }
+
+  function closeWorkbenchUI() {
+    document.getElementById("workbenchOverlay").style.display = "none";
+    setPaused(false);
+  }
+
+  function refreshWorkbenchUI() {
+    const u = player.upgrades;
+    document.getElementById("wbSubtitle").textContent =
+      `PEÇAS DISPONÍVEIS: ${player.parts} · MELHORE SEUS EQUIPAMENTOS ABAIXO:`;
+
+    const trees = [
+      { key: "damage",   title: "POTÊNCIA DE FOGO",   desc: `Nível ${u.damage}/4 (+20% dano por nível)`,        cost: u.damage * 2 },
+      { key: "fireRate", title: "MECANISMO DE DISPARO",desc: `Nível ${u.fireRate}/4 (+12% cadência por nível)`,   cost: u.fireRate * 2 },
+      { key: "capacity", title: "CARREGADOR ESTENDIDO",desc: `Nível ${u.capacity}/4 (+30% munição máxima)`,       cost: u.capacity * 2 },
+      { key: "silencer", title: "SUPRESSOR TÉRMICO",   desc: `Nível ${u.silencer}/4 (+4 tiros e menos calor)`,    cost: u.silencer * 2 }
+    ];
+
+    const gridEl = document.getElementById("wbGrid");
+    gridEl.innerHTML = "";
+    trees.forEach(t => {
+      const maxed = u[t.key] >= 4;
+      const card = document.createElement("div");
+      card.className = "wb-card";
+      card.innerHTML = `
+        <h3>${t.title}</h3>
+        <p>${t.desc}</p>
+        <button class="wb-btn" ${maxed || player.parts < t.cost ? "disabled" : ""}>
+          ${maxed ? "NÍVEL MÁXIMO (4/4)" : `EVOLUIR (${t.cost} PEÇAS)`}
+        </button>
+      `;
+      card.querySelector("button").onclick = () => {
+        if (!maxed && player.parts >= t.cost) {
+          player.parts -= t.cost;
+          u[t.key]++;
+          sfx("craft");
+          refreshWorkbenchUI();
+        }
+      };
+      gridEl.appendChild(card);
+    });
+  }
+
+  // ============================================================================
+  // 13. INTERAÇÃO APRIMORADA (PASSO FINO 0.12 + CÉLULA À FRENTE DO JOGADOR)
+  // ============================================================================
+  function findInteractableWallTile() {
+    const cos = Math.cos(player.angle);
+    const sin = Math.sin(player.angle);
+
+    // 1) Checagem direta da célula imediatamente à frente do jogador
+    const frontX = Math.floor(player.x + cos * 1.15);
+    const frontY = Math.floor(player.y + sin * 1.15);
+    if (frontX >= 0 && frontX < mapSize && frontY >= 0 && frontY < mapSize) {
+      const ft = grid[frontY][frontX];
+      if (isDoorTile(ft) || ft === TILE.WORKBENCH || isExitTile(ft)) {
+        return { x: frontX, y: frontY, tile: ft };
+      }
+    }
+
+    // 2) Raycast fino (passo 0.12 até 2.5 unidades) para ângulos diagonais e corredores estreitos
+    for (let dist = 0.25; dist <= 2.5; dist += 0.12) {
+      const tx = Math.floor(player.x + cos * dist);
+      const ty = Math.floor(player.y + sin * dist);
+      if (tx < 0 || tx >= mapSize || ty < 0 || ty >= mapSize) break;
+      const tile = grid[ty][tx];
+      if (isDoorTile(tile) || tile === TILE.WORKBENCH || isExitTile(tile)) {
+        return { x: tx, y: ty, tile };
+      }
+      if (tile !== TILE.EMPTY) break;
+    }
+    return null;
+  }
+
+  function interact() {
+    if (!player || player.hp <= 0) return;
+
+    for (const p of pickups) {
+      if (!p.alive) continue;
+      if (Math.hypot(p.x - player.x, p.y - player.y) < 1.25) {
+        if (p.type === "weapon") { collectWeaponPickup(p); return; }
+        if (p.type === "audiolog") {
+          p.alive = false;
+          levelItemsCollected++;
+          player.pickupFlash = 0.5;
+          sfx("pickup");
+          showBanner(p.text);
+          return;
+        }
+      }
+    }
+
+    const hit = findInteractableWallTile();
+    if (!hit) return;
+
+    if (isDoorTile(hit.tile)) {
+      openDoorAt(hit.x, hit.y, true);
+    } else if (hit.tile === TILE.WORKBENCH) {
+      openWorkbenchUI();
+    } else if (isExitTile(hit.tile)) {
+      if (aliveEnemiesCount > 0) {
+        sfx("locked", hit.x + 0.5, hit.y + 0.5);
+        radarRevealTimer = 2.8;
+        showBanner(`[BLOQUEADO] ELIMINE TODOS OS INIMIGOS (${aliveEnemiesCount} RESTANTES)`);
+      } else {
+        sfx("switch");
+        showIntermission();
+      }
+    }
+  }
+
+  function stealthTakedown() {
+    if (!player || player.hp <= 0) return;
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      const d = Math.hypot(e.x - player.x, e.y - player.y);
+      if (d < 1.45 && !e.alerted) {
+        player.parts += 2;
+        onEnemyKilled(e, true);
+        faceGrin = 1.6;
+        showBanner(`EXECUÇÃO FURTIVA! +2 PEÇAS · +${e.score * 2} PTS`);
+        return;
+      }
+    }
+  }
+
+  function getMaxAmmo(type) {
+    const mult = 1 + (player.upgrades.capacity - 1) * 0.30;
+    const base = { bull: 200, shel: 50, rckt: 40, cell: 300 };
+    return Math.round((base[type] || 100) * mult);
+  }
+
+  function addAmmo(type, amount) {
+    player.ammos[type] = Math.min(getMaxAmmo(type), player.ammos[type] + amount);
+  }
+
+  function collectWeaponPickup(p) {
+    const w = WEAPONS[p.weaponId];
+    p.alive = false;
+    levelItemsCollected++;
+    sfx("pickup");
+    faceGrin = 1.8;
+    player.pickupFlash = 0.65;
+
+    const bonusMap = { bull: 20, shel: 8, rckt: 4, cell: 40 };
+    const gain = bonusMap[w.ammoType] || 12;
+    addAmmo(w.ammoType, gain);
+
+    if (!player.unlocked[p.weaponId]) {
+      player.unlocked[p.weaponId] = true;
+      player.weapon = p.weaponId;
+      showBanner(`ARMA COLETADA: ${w.name} (+${gain} ${w.ammoType.toUpperCase()})`);
+    } else {
+      showBanner(`PEGOU ${w.name} (+${gain} ${w.ammoType.toUpperCase()})`);
+    }
+  }
+
+  function showIntermission() {
+    setPaused(true);
+    try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
+
+    const nextLevelIdx = Math.min(LEVELS.length - 1, currentLevelIdx + 1);
+    if (gameMode === "campaign" && currentLevelIdx + 1 < LEVELS.length) {
+      saveUnlockedLevel(nextLevelIdx);
+    }
+    saveProgress(nextLevelIdx);
+
+    const deadCount = levelTotalEnemies - aliveEnemiesCount;
+    const killPct = levelTotalEnemies > 0 ? Math.round((deadCount / levelTotalEnemies) * 100) : 100;
+    const itemPct = levelTotalItems > 0 ? Math.round((levelItemsCollected / levelTotalItems) * 100) : 100;
+    const sec = Math.floor(elapsed - levelStartTime);
+    const minStr = String(Math.floor(sec / 60)).padStart(2, "0");
+    const secStr = String(sec % 60).padStart(2, "0");
+
+    document.getElementById("interTitle").textContent = `${LEVELS[currentLevelIdx].name} CONCLUÍDO`;
+    document.getElementById("interKills").textContent = `${killPct}%`;
+    document.getElementById("interStealth").textContent = `${player.stealthKills}`;
+    document.getElementById("interItems").textContent = `${itemPct}%`;
+    document.getElementById("interTime").textContent = `${minStr}:${secStr}`;
+    document.getElementById("intermissionOverlay").style.display = "flex";
+  }
+
+  function advanceLevel() {
+    document.getElementById("intermissionOverlay").style.display = "none";
+    setPaused(false);
+
+    if (currentLevelIdx + 1 >= LEVELS.length) {
+      running = false;
+      stopLoop();
+      document.getElementById("menuTitle").textContent = "VITÓRIA TOTAL!";
+      document.getElementById("menuDesc").innerHTML =
+        `Você sobreviveu aos <b>10 SETORES</b> de <b>SHOOTING IS WAR</b> e derrotou o Cyberdemon!<br>Pontuação Final: <b>${player.score}</b> · Abates Furtivos: <b>${player.stealthKills}</b>`;
+      document.getElementById("startBtn").textContent = "JOGAR NOVAMENTE";
+      document.getElementById("overlay").style.display = "flex";
+      return;
+    }
+    triggerScreenMelt();
+    currentLevelIdx++;
+    player.hp = Math.min(100, player.hp + 25);
+    addAmmo("bull", 25);
+    addAmmo("shel", 6);
+    buildDungeon(currentLevelIdx);
+  }
+
+  // ============================================================================
+  // 14. EXPLOSÕES, COMBATE, INFIGHTING E RELATÓRIO DE ÓBITO
+  // ============================================================================
+  function triggerExplosion(ex, ey, radius, maxDmg, isFire = false, sourceKey = "barrel", attackerEnemy = null) {
+    if (!isFire) sfx("boom", ex, ey);
+    player.shake = Math.max(player.shake, isFire ? 4 : 7);
+    for (let i = 0; i < 24; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 1.5 + Math.random() * 4.5;
+      particles.push({
+        x: ex, y: ey,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+        life: 0.45 + Math.random() * 0.25,
+        color: i % 2 === 0 ? packColor(255, 190, 40) : packColor(255, 65, 25)
+      });
+    }
+
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      const d = Math.hypot(e.x - ex, e.y - ey);
+      if (d < radius && hasLineOfSight(ex, ey, e.x, e.y)) {
+        damageEnemy(e, Math.round(maxDmg * (1 - d / radius)), false, attackerEnemy);
+      }
+    }
+
+    for (const p of pickups) {
+      if (p.alive && p.type === "barrel") {
+        const d = Math.hypot(p.x - ex, p.y - ey);
+        if (d > 0.1 && d < radius * 0.85) {
+          p.alive = false;
+          triggerExplosion(p.x, p.y, 3.0, 120, false, "barrel", attackerEnemy);
+        }
+      }
+    }
+
+    if (!isFire) {
+      const pd = Math.hypot(player.x - ex, player.y - ey);
+      if (pd < radius && hasLineOfSight(ex, ey, player.x, player.y)) {
+        damagePlayer(Math.round(maxDmg * 0.45 * (1 - pd / radius)), sourceKey, ex, ey);
+      }
+    }
+  }
+
+  function damageEnemy(e, dmg, stealthKill = false, attackerEnemy = null) {
+    if (!e.alive) return;
+    const wasUnalerted = !e.alerted;
+    e.hp -= dmg;
+    e.hitFlash = 0.14;
+    if (!stealthKill) e.alerted = true;
+
+    if (attackerEnemy && attackerEnemy !== e && attackerEnemy.alive) {
+      e.targetEnemy = attackerEnemy;
+      e.alerted = true;
+    }
+
+    if (Math.random() < e.painChance) {
+      e.painTimer = 0.24;
+      e.atkTimer = Math.max(e.atkTimer, 0.35);
+      sfx("enemy_pain", e.x, e.y);
+    }
+
+    for (let i = 0; i < 6; i++) {
+      const a = Math.random() * Math.PI * 2;
+      particles.push({
+        x: e.x, y: e.y,
+        vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2,
+        life: 0.3,
+        color: packColor(220, 20, 25)
+      });
+    }
+
+    if (e.hp <= 0) {
+      onEnemyKilled(e, stealthKill && wasUnalerted);
+    }
+  }
+
+  function damagePlayer(amount, sourceKey = "zombieman", srcX = null, srcY = null) {
+    if (amount <= 0 || player.hp <= 0) return;
+
+    const info = DEATH_CAUSES[sourceKey] || DEATH_CAUSES.zombieman;
+    player.lastKiller = info;
+    player.damageLog.push({ title: info.title, dmg: amount, time: elapsed });
+    if (player.damageLog.length > 3) player.damageLog.shift();
+
+    if (srcX !== null && srcY !== null) {
+      const angToSrc = Math.atan2(srcY - player.y, srcX - player.x);
+      let diff = angToSrc - player.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      faceHitDir = diff < -0.35 ? -1 : diff > 0.35 ? 1 : 0;
+    } else {
+      faceHitDir = 0;
+    }
+    if (amount >= 14) facePainTimer = 0.65;
+
+    const absorbed = Math.min(player.armor, Math.ceil(amount * 0.45));
+    player.armor -= absorbed;
+    const netDmg = amount - absorbed;
+    player.hp = Math.max(0, player.hp - netDmg);
+    player.dmgFlash = Math.min(1.0, 0.45 + netDmg * 0.025);
+    sfx("hurt");
+
+    if (player.hp <= 0) {
+      clearInputs();
+      running = false;
+      stopLoop();
+      try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
+      showDeathReport();
+    }
+  }
+
+  function showDeathReport() {
+    const killer = player.lastKiller || DEATH_CAUSES.zombieman;
+    document.getElementById("deathCauseTitle").textContent = killer.title;
+    document.getElementById("deathCauseDesc").textContent = killer.desc;
+
+    const kCanvas = document.getElementById("killerCanvas");
+    const kCtx = kCanvas.getContext("2d");
+    kCtx.imageSmoothingEnabled = false;
+    kCtx.clearRect(0, 0, 64, 64);
+    const srcSprite = spriteCanvasBank[killer.spriteKey] || spriteCanvasBank.zombieman_0;
+    if (srcSprite) kCtx.drawImage(srcSprite, 0, 0, 64, 64);
+
+    const logEl = document.getElementById("damageLogList");
+    logEl.innerHTML = "";
+    player.damageLog.slice().reverse().forEach((entry, idx) => {
+      const div = document.createElement("div");
+      div.className = "damage-log-item";
+      div.innerHTML = `<b>${idx === 0 ? "[GOLPE FATAL]" : "[IMPACTO ANTERIOR]"}</b> ${entry.title} — <span style="color:#ff5c4d;">-${entry.dmg} HP</span>`;
+      logEl.appendChild(div);
+    });
+
+    document.getElementById("deathSector").textContent =
+      gameMode === "horde" ? `ONDA ${hordeWave}` : `${currentLevelIdx + 1}/10`;
+    document.getElementById("deathKills").textContent = `${player.kills}`;
+    document.getElementById("deathStealth").textContent = `${player.stealthKills}`;
+    document.getElementById("deathScore").textContent = `${player.score}`;
+
+    document.getElementById("deathOverlay").style.display = "flex";
+  }
+
+  function fireWeapon() {
+    if (player.cooldown > 0 || player.hp <= 0) return;
+    const w = WEAPONS[player.weapon];
+    const dmgMult = 1 + (player.upgrades.damage - 1) * 0.20;
+    const cdMult = 1 - (player.upgrades.fireRate - 1) * 0.12;
+
+    if (w.id === 0) {
+      if (player.chainsawOverheated) {
+        showBanner("MOTOSSERRA SUPERAQUECIDA! AGUARDE ESFRIAR");
+        return;
+      }
+      if (player.fuel <= 0) {
+        showBanner("SEM COMBUSTÍVEL NA MOTOSSERRA!");
+        return;
+      }
+      player.fuel = Math.max(0, player.fuel - 3.2);
+      player.chainsawHeat += 13;
+      if (player.chainsawHeat >= 100) {
+        player.chainsawHeat = 100;
+        player.chainsawOverheated = true;
+        showBanner("MOTOSSERRA SUPERAQUECEU!");
+      }
+    } else {
+      const curAmmo = player.ammos[w.ammoType] || 0;
+      if (curAmmo < w.cost) {
+        let fallback = 0;
+        for (let i = 7; i >= 1; i--) {
+          if (player.unlocked[i] && player.ammos[WEAPONS[i].ammoType] >= WEAPONS[i].cost) {
+            fallback = i;
+            break;
+          }
+        }
+        player.weapon = fallback;
+        showBanner(`SEM MUNIÇÃO ${w.ammoType.toUpperCase()}! EQUIPADO: ${WEAPONS[fallback].name}`);
+        return;
+      }
+      player.ammos[w.ammoType] -= w.cost;
+    }
+
+    const isSilencedPistol = (w.id === 1 && player.silencerDurability > 0);
+    const isStealthShot = w.stealth || isSilencedPistol;
+
+    player.cooldown = w.cd * cdMult;
+    player.maxCooldown = player.cooldown;
+    player.muzzle = isStealthShot ? 0.22 : 1.0;
+    player.recoil = (w.id === 3 || w.id === 5 || w.id === 7) ? 14 : 7;
+
+    if (isSilencedPistol) {
+      const heatCost = 1 + player.silencerHeat * 0.35;
+      player.silencerDurability = Math.max(0, player.silencerDurability - heatCost);
+      player.silencerHeat = Math.min(4, player.silencerHeat + (1.2 - player.upgrades.silencer * 0.18));
+      sfx("silenced");
+      if (player.silencerDurability <= 0) showBanner("SILENCIADOR SUPERAQUECEU E QUEBROU!");
+    } else {
+      sfx(w.sfx);
+    }
+
+    if (!isStealthShot) emitNoise(player.x, player.y, 12.0);
+
+    if (w.proj) {
+      const ang = player.angle + (Math.random() - 0.5) * w.spread;
+      const cos = Math.cos(ang), sin = Math.sin(ang);
+      const spd = w.proj === "rocket" ? 8.2 : w.proj === "plasma" ? 11.5 : 6.2;
+      projectiles.push({
+        owner: "player",
+        kind: w.proj,
+        x: player.x + cos * 0.45,
+        y: player.y + sin * 0.45,
+        vx: cos * spd,
+        vy: sin * spd,
+        dmg: Math.round(w.dmg * dmgMult),
+        splash: w.proj === "rocket" ? 3.2 : w.proj === "bfg" ? 4.8 : 0,
+        sourceKey: w.proj === "rocket" ? "rocket" : "barrel",
+        color: w.proj === "rocket" ? packColor(255, 130, 40) :
+               w.proj === "plasma" ? packColor(75, 215, 255) : packColor(65, 255, 110),
+        life: 3.5
+      });
+      return;
+    }
+
+    for (let p = 0; p < w.pellets; p++) {
+      const ang = player.angle + (Math.random() - 0.5) * w.spread;
+      const dx = Math.cos(ang);
+      const dy = Math.sin(ang);
+
+      let wallDist = w.range;
+      for (let step = 0.2; step <= w.range; step += 0.15) {
+        const mx = Math.floor(player.x + dx * step);
+        const my = Math.floor(player.y + dy * step);
+        if (mx < 0 || mx >= mapSize || my < 0 || my >= mapSize) { wallDist = step; break; }
+        const tile = grid[my][mx];
+        if (tile !== TILE.EMPTY) {
+          if (isDoorTile(tile)) {
+            const d = doors[doorKey(mx, my)];
+            if (d && d.open > 0.7) continue;
+          }
+          wallDist = step;
+          break;
+        }
+      }
+
+      let bestTarget = null;
+      let bestKind = null;
+      let bestDist = wallDist;
+
+      for (const e of enemies) {
+        if (!e.alive) continue;
+        const vx = e.x - player.x;
+        const vy = e.y - player.y;
+        const proj = vx * dx + vy * dy;
+        if (proj <= 0.1 || proj >= bestDist) continue;
+        const perp = Math.abs(vx * dy - vy * dx);
+        if (perp <= e.radius * 1.2) {
+          bestDist = proj;
+          bestTarget = e;
+          bestKind = "enemy";
+        }
+      }
+
+      for (const item of pickups) {
+        if (!item.alive || (item.type !== "barrel" && item.type !== "pipe")) continue;
+        const vx = item.x - player.x;
+        const vy = item.y - player.y;
+        const proj = vx * dx + vy * dy;
+        if (proj <= 0.1 || proj >= bestDist) continue;
+        const perp = Math.abs(vx * dy - vy * dx);
+        if (perp <= 0.30) {
+          bestDist = proj;
+          bestTarget = item;
+          bestKind = item.type;
+        }
+      }
+
+      const hitX = player.x + dx * bestDist;
+      const hitY = player.y + dy * bestDist;
+
+      if (bestKind === "enemy") {
+        if (w.id === 0 && bestDist > 0.95) {
+          const pullX = dx * 0.22;
+          const pullY = dy * 0.22;
+          if (isPassable(player.x + pullX, player.y)) player.x += pullX;
+          if (isPassable(player.x, player.y + pullY)) player.y += pullY;
+        }
+        const finalDmg = Math.round((w.dmg * dmgMult) / w.pellets) * (isStealthShot && !bestTarget.alerted ? 1.5 : 1);
+        damageEnemy(bestTarget, Math.round(finalDmg), isStealthShot, null);
+      } else if (bestKind === "barrel") {
+        bestTarget.hp -= Math.round((w.dmg * dmgMult) / w.pellets);
+        if (bestTarget.hp <= 0) {
+          bestTarget.alive = false;
+          triggerExplosion(bestTarget.x, bestTarget.y, 3.0, 125, false, "barrel");
+        }
+      } else if (bestKind === "pipe") {
+        bestTarget.alive = false;
+        sfx("boom", bestTarget.x, bestTarget.y);
+        showBanner("TUBULAÇÃO DE VAPOR ROMPIDA! INIMIGOS ATORDOADOS");
+        for (const e of enemies) {
+          if (e.alive && Math.hypot(e.x - bestTarget.x, e.y - bestTarget.y) < 3.5) {
+            e.stunTimer = 4.0;
+          }
+        }
+      } else if (bestDist < w.range) {
+        particles.push({
+          x: hitX - dx * 0.1,
+          y: hitY - dy * 0.1,
+          vx: (Math.random() - 0.5) * 1.5,
+          vy: (Math.random() - 0.5) * 1.5,
+          life: 0.22,
+          color: packColor(255, 220, 120)
+        });
+      }
+    }
+  }
+
+  // ============================================================================
+  // 15. ATUALIZAÇÃO DA LÓGICA (INÉRCIA ID TECH 1, PROJÉTEIS, IA & INFIGHTING)
+  // ============================================================================
+  function pollGamepad(dt) {
+    if (!navigator.getGamepads) return;
+    const pads = navigator.getGamepads();
+    const gp = pads && pads[0];
+    if (!gp) return;
+    const dead = 0.2;
+    if (Math.abs(gp.axes[2]) > dead) player.angle += gp.axes[2] * 2.8 * dt;
+    if (gp.buttons[7]?.pressed || gp.buttons[0]?.pressed) fireWeapon();
+    if (gp.buttons[2]?.pressed) interact();
+  }
+
+  function update(dt) {
+    elapsed += dt;
+    if (bannerTimer > 0) bannerTimer -= dt;
+    if (radarRevealTimer > 0) radarRevealTimer -= dt;
+    if (faceGrin > 0) faceGrin -= dt;
+    if (facePainTimer > 0) facePainTimer -= dt;
+    if (player.pickupFlash > 0) player.pickupFlash = Math.max(0, player.pickupFlash - dt * 2.4);
+
+    faceTimer -= dt;
+    if (faceTimer <= 0) {
+      faceTimer = 0.75 + Math.random() * 1.4;
+      faceLook = [-1, 0, 1, 0][Math.floor(Math.random() * 4)];
+      faceHitDir = 0;
+    }
+
+    pollGamepad(dt);
+
+    player.chainsawHeat = Math.max(0, player.chainsawHeat - dt * 22);
+    if (player.chainsawOverheated && player.chainsawHeat <= 25) player.chainsawOverheated = false;
+    player.silencerHeat = Math.max(0, player.silencerHeat - dt * 1.5);
+
+    const wantListen = mouseState.rightDown || !!keys["KeyR"];
+    if (wantListen && !player.listenMode) sfx("listen");
+    player.listenMode = wantListen;
+
+    if (player.flashlight) {
+      player.battery = Math.max(0, player.battery - dt * 4.5);
+      if (player.battery <= 0) {
+        player.flashlight = false;
+        sfx("flashlight");
+        showBanner("BATERIA DA LANTERNA ESGOTADA!");
+      }
+    } else {
+      player.battery = Math.min(100, player.battery + dt * 6.5);
+    }
+
+    const rotSpeed = 2.55 * dt;
+    if (keys["ArrowLeft"] || keys["KeyQ"]) player.angle -= rotSpeed;
+    if (keys["ArrowRight"]) player.angle += rotSpeed;
+
+    if (document.pointerLockElement !== canvas && mouseState.inside) {
+      if (mouseState.normX < 0.16) player.angle -= ((0.16 - mouseState.normX) / 0.16) * 2.75 * dt;
+      else if (mouseState.normX > 0.84) player.angle += ((mouseState.normX - 0.84) / 0.16) * 2.75 * dt;
+    }
+
+    player.crouching = !!keys["KeyC"];
+    const wantsSprint = (keys["ShiftLeft"] || keys["ShiftRight"]) && !player.crouching && !player.listenMode;
+    let isSprinting = false;
+
+    if (wantsSprint && player.stamina > 5) {
+      isSprinting = true;
+      player.stamina = Math.max(0, player.stamina - dt * 26);
+    } else {
+      player.stamina = Math.min(100, player.stamina + dt * 19);
+    }
+
+    let maxSpd = player.crouching ? 1.85 : player.listenMode ? 2.1 : isSprinting ? 5.4 : 3.8;
+    if (player.grabbedBy) maxSpd = 0.25;
+
+    let forwardInput = 0;
+    let strafeInput = 0;
+    if (keys["KeyW"] || keys["ArrowUp"])   forwardInput += 1;
+    if (keys["KeyS"] || keys["ArrowDown"]) forwardInput -= 1;
+    if (keys["KeyA"])                      strafeInput -= 1;
+    if (keys["KeyD"])                      strafeInput += 1;
+
+    const cos = Math.cos(player.angle);
+    const sin = Math.sin(player.angle);
+    let wishX = cos * forwardInput - sin * strafeInput;
+    let wishY = sin * forwardInput + cos * strafeInput;
+    const wishLen = Math.hypot(wishX, wishY);
+    if (wishLen > 0.01) {
+      const strafeBonus = (forwardInput !== 0 && strafeInput !== 0) ? 1.18 : 1.0;
+      wishX = (wishX / wishLen) * maxSpd * strafeBonus;
+      wishY = (wishY / wishLen) * maxSpd * strafeBonus;
+    }
+
+    const accel = 14.0;
+    player.vx += (wishX - player.vx) * Math.min(1, accel * dt);
+    player.vy += (wishY - player.vy) * Math.min(1, accel * dt);
+
+    const speedNow = Math.hypot(player.vx, player.vy);
+    if (speedNow > 0.04) {
+      const dx = player.vx * dt;
+      const dy = player.vy * dt;
+      player.bob += dt * speedNow * 2.5;
+      if (isPassable(player.x + dx, player.y)) player.x += dx;
+      else player.vx = 0;
+      if (isPassable(player.x, player.y + dy)) player.y += dy;
+      else player.vy = 0;
+
+      player.stepTimer -= dt * (speedNow * 0.65);
+      if (player.stepTimer <= 0) {
+        player.stepTimer = 0.44;
+        if (!player.crouching) sfx("step");
+        if (isSprinting) emitNoise(player.x, player.y, 7.5);
+      }
+
+      for (const ox of [-0.55, 0.55]) {
+        for (const oy of [-0.55, 0.55]) {
+          const tx = Math.floor(player.x + ox);
+          const ty = Math.floor(player.y + oy);
+          if (tx >= 0 && tx < mapSize && ty >= 0 && ty < mapSize && isDoorTile(grid[ty][tx])) {
+            openDoorAt(tx, ty, false);
+          }
+        }
+      }
+    }
+
+    // Perigo Ambiental (Lodo Tóxico / Lava)
+    const cfg = gameMode === "horde" ? { floor: 2 } : LEVELS[currentLevelIdx];
+    if (cfg.floor === 1 || cfg.floor === 2) {
+      const fx = ((player.x * TEX_SIZE) | 0) & 63;
+      const fy = ((player.y * TEX_SIZE) | 0) & 63;
+      const onHazard = cfg.floor === 1
+        ? Math.sin(fx * 0.16) * Math.sin(fy * 0.16) > 0.35
+        : Math.abs(Math.sin(fx * 0.14 + Math.cos(fy * 0.14) * 1.8)) < 0.10;
+      if (onHazard) {
+        hazardTick += dt;
+        if (hazardTick >= 1.1) {
+          hazardTick = 0;
+          damagePlayer(4, "hazard");
+          showBanner(cfg.floor === 1 ? "ALERTA: LODO TÓXICO CORROENDO TRAJE!" : "ALERTA: PISO VULCÂNICO INCANDESCENTE!");
+        }
+      } else {
+        hazardTick = 0;
+      }
+    }
+
+    // Revela Fog of War
+    const pxCell = Math.floor(player.x);
+    const pyCell = Math.floor(player.y);
+    const viewRad = player.listenMode ? 7 : 4;
+    for (let dy = -viewRad; dy <= viewRad; dy++) {
+      for (let dx = -viewRad; dx <= viewRad; dx++) {
+        const rx = pxCell + dx, ry = pyCell + dy;
+        if (rx >= 0 && rx < mapSize && ry >= 0 && ry < mapSize) {
+          if (dx * dx + dy * dy <= viewRad * viewRad + 2) explored[ry][rx] = 1;
+        }
+      }
+    }
+
+    // Portas deslizantes verticais estilo DOOM (com proteção anti-esmagamento)
+    for (const k in doors) {
+      const d = doors[k];
+      const cx = d.x + 0.5, cy = d.y + 0.5;
+      let entityNear = (!d.lock || player.keys[d.lock]) && Math.hypot(player.x - cx, player.y - cy) < 1.45;
+      let entityBlockingTile = (Math.floor(player.x) === d.x && Math.floor(player.y) === d.y);
+
+      if (!entityNear && !d.lock) {
+        for (const e of enemies) {
+          if (e.alive && e.alerted && Math.hypot(e.x - cx, e.y - cy) < 1.35) {
+            entityNear = true;
+            openDoorAt(d.x, d.y, false);
+            break;
+          }
+        }
+      }
+      if (!entityBlockingTile) {
+        for (const e of enemies) {
+          if (e.alive && Math.floor(e.x) === d.x && Math.floor(e.y) === d.y) {
+            entityBlockingTile = true;
+            break;
+          }
+        }
+      }
+
+      if (entityNear || entityBlockingTile) { d.target = 1; d.timer = 2.5; }
+      else if (d.timer > 0) {
+        d.timer -= dt;
+        if (d.timer <= 0) d.target = 0;
+      }
+      if (d.open < d.target) d.open = Math.min(1, d.open + dt * 2.2);
+      else if (d.open > d.target) d.open = Math.max(0, d.open - dt * 1.6);
+    }
+
+    player.cooldown = Math.max(0, player.cooldown - dt);
+    player.muzzle = Math.max(0, player.muzzle - dt * 7);
+    player.dmgFlash = Math.max(0, player.dmgFlash - dt * 2.8);
+    player.recoil = Math.max(0, player.recoil - dt * 42);
+    player.shake = Math.max(0, player.shake - dt * 24);
+
+    if (mouseState.leftDown || keys["Space"]) fireWeapon();
+
+    // Coleta de itens e munições separadas
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      const p = pickups[i];
+      if (!p.alive) continue;
+
+      if (p.type === "mine") {
+        if (p.armTimer > 0) { p.armTimer -= dt; continue; }
+        for (const e of enemies) {
+          if (e.alive && Math.hypot(e.x - p.x, e.y - p.y) < 1.35) {
+            p.alive = false;
+            triggerExplosion(p.x, p.y, 2.8, 140, false, "mine");
+            break;
+          }
+        }
+        continue;
+      }
+
+      if (p.type === "barrel" || p.type === "pipe" || p.type === "audiolog") continue;
+
+      if (Math.hypot(p.x - player.x, p.y - player.y) < 0.72) {
+        if (p.type === "weapon") {
+          collectWeaponPickup(p);
+        } else if (p.type === "medkit" && player.hp < 100) {
+          player.hp = Math.min(100, player.hp + 25);
+          p.alive = false; levelItemsCollected++; player.pickupFlash = 0.45; sfx("pickup"); showBanner("+25% SAÚDE");
+        } else if (p.type === "armor" && player.armor < 100) {
+          player.armor = Math.min(100, player.armor + 30);
+          p.alive = false; levelItemsCollected++; player.pickupFlash = 0.45; sfx("pickup"); showBanner("+30% ARMADURA");
+        } else if (p.type === "ammo_bull") {
+          addAmmo("bull", 25);
+          player.fuel = Math.min(100, player.fuel + 20);
+          p.alive = false; levelItemsCollected++; player.pickupFlash = 0.4; sfx("pickup"); showBanner("+25 BALAS (BULL)");
+        } else if (p.type === "ammo_shel") {
+          addAmmo("shel", 8);
+          p.alive = false; levelItemsCollected++; player.pickupFlash = 0.4; sfx("pickup"); showBanner("+8 CARTUCHOS (SHEL)");
+        } else if (p.type === "ammo_rckt") {
+          addAmmo("rckt", 4);
+          p.alive = false; levelItemsCollected++; player.pickupFlash = 0.4; sfx("pickup"); showBanner("+4 FOGUETES (RCKT)");
+        } else if (p.type === "ammo_cell") {
+          addAmmo("cell", 40);
+          p.alive = false; levelItemsCollected++; player.pickupFlash = 0.4; sfx("pickup"); showBanner("+40 CÉLULAS DE PLASMA (CELL)");
+        } else if (p.type === "battery") {
+          player.battery = Math.min(100, player.battery + 60);
+          p.alive = false; levelItemsCollected++; player.pickupFlash = 0.4; sfx("pickup"); showBanner("+60% BATERIA DA LANTERNA");
+        } else if (p.type === "supplies") {
+          player.supplies++;
+          p.alive = false; levelItemsCollected++; player.pickupFlash = 0.4; sfx("pickup");
+          showBanner(`+1 SUPRIMENTO (TOTAL: ${player.supplies})`);
+        } else if (p.type === "parts") {
+          player.parts++;
+          p.alive = false; levelItemsCollected++; player.pickupFlash = 0.4; sfx("pickup");
+          showBanner(`+1 PEÇA DE ENGENHARIA (TOTAL: ${player.parts})`);
+        } else if (p.type === "key_blue") {
+          player.keys.blue = true;
+          p.alive = false; levelItemsCollected++; player.pickupFlash = 0.6; sfx("pickup");
+          showBanner("CARTÃO DE ACESSO AZUL OBTIDO!");
+        }
+      }
+    }
+
+    // Zonas de fogo de Molotov
+    for (let i = fireZones.length - 1; i >= 0; i--) {
+      const fz = fireZones[i];
+      fz.life -= dt;
+      fz.tick -= dt;
+      if (Math.random() < 0.6) {
+        particles.push({
+          x: fz.x + (Math.random() - 0.5) * 1.4,
+          y: fz.y + (Math.random() - 0.5) * 1.4,
+          vx: (Math.random() - 0.5) * 0.8,
+          vy: (Math.random() - 0.5) * 0.8,
+          life: 0.35,
+          color: Math.random() < 0.5 ? packColor(255, 165, 30) : packColor(255, 65, 20)
+        });
+      }
+      if (fz.tick <= 0) {
+        fz.tick = 0.45;
+        for (const e of enemies) {
+          if (e.alive && Math.hypot(e.x - fz.x, e.y - fz.y) < 1.8) damageEnemy(e, 18, false, null);
+        }
+        if (Math.hypot(player.x - fz.x, player.y - fz.y) < 1.1) damagePlayer(5, "molotov", fz.x, fz.y);
+      }
+      if (fz.life <= 0) fireZones.splice(i, 1);
+    }
+
+    // Ondas de Ruído
+    for (let i = noiseRipples.length - 1; i >= 0; i--) {
+      const nr = noiseRipples[i];
+      nr.r += dt * 14;
+      nr.life -= dt;
+      if (nr.life <= 0) noiseRipples.splice(i, 1);
+    }
+
+    // IA Avançada dos 8 Inimigos + Infighting
+    let alertedCount = 0;
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      e.hitFlash = Math.max(0, e.hitFlash - dt);
+      e.painTimer = Math.max(0, e.painTimer - dt);
+      e.atkTimer -= dt;
+      if (e.stunTimer > 0) { e.stunTimer -= dt; continue; }
+      if (e.painTimer > 0) continue;
+
+      if (e.targetEnemy && !e.targetEnemy.alive) e.targetEnemy = null;
+
+      const targetObj = e.targetEnemy || player;
+      const vx = targetObj.x - e.x;
+      const vy = targetObj.y - e.y;
+      const dist = Math.hypot(vx, vy);
+      const sightRange = (targetObj === player && player.crouching) ? 6.5 : 12.0;
+      const sees = dist < sightRange && hasLineOfSight(e.x, e.y, targetObj.x, targetObj.y);
+
+      if (sees && (targetObj !== player || !player.listenMode || dist < 5.0)) {
+        if (!e.alerted) sfx("enemy_alert", e.x, e.y);
+        e.alerted = true;
+      }
+
+      if (e.alerted) {
+        alertedCount++;
+
+        let frozenByLight = false;
+        if (e.kind === "stalker" && targetObj === player && player.flashlight && sees && dist < 9.5) {
+          const toEnemyAng = Math.atan2(e.y - player.y, e.x - player.x);
+          let diffAng = toEnemyAng - player.angle;
+          while (diffAng > Math.PI) diffAng -= Math.PI * 2;
+          while (diffAng < -Math.PI) diffAng += Math.PI * 2;
+          if (Math.abs(diffAng) < 0.34) frozenByLight = true;
+        }
+
+        if (!frozenByLight && dist > 0.92) {
+          const step = e.speed * dt;
+          let moveX = (vx / dist) * step;
+          let moveY = (vy / dist) * step;
+
+          if (e.kind === "imp" && dist < 5.5) {
+            const strafe = Math.sin(elapsed * 3 + e.x) * step * 0.85;
+            moveX = (-vy / dist) * strafe;
+            moveY = (vx / dist) * strafe;
+          }
+
+          if (isPassable(e.x + moveX, e.y, e.radius)) e.x += moveX;
+          if (isPassable(e.x, e.y + moveY, e.radius)) e.y += moveY;
+
+          e.animTimer += dt * 5;
+          e.animFrame = ((e.animTimer | 0) % 2);
+        }
+
+        if (!frozenByLight && dist <= e.range && e.atkTimer <= 0 && sees) {
+          e.atkTimer = e.cd;
+          e.animFrame = 2;
+
+          if (e.kind === "pinky" || e.kind === "stalker" || e.kind === "lostsoul") {
+            if (dist < 1.3) {
+              if (targetObj === player) {
+                if ((e.kind === "pinky" || e.kind === "stalker") && !player.grabbedBy && Math.random() < 0.30) {
+                  player.grabbedBy = e;
+                  showBanner(`AGARRADO POR ${e.name.toUpperCase()}! PRESSIONE [X] PARA USAR SHIV!`);
+                }
+                damagePlayer(e.dmg, e.kind, e.x, e.y);
+              } else {
+                damageEnemy(targetObj, e.dmg, false, e);
+              }
+            }
+          } else {
+            const ang = Math.atan2(vy, vx);
+            projectiles.push({
+              owner: "enemy",
+              shooter: e,
+              kind: e.kind,
+              x: e.x + Math.cos(ang) * 0.45,
+              y: e.y + Math.sin(ang) * 0.45,
+              vx: Math.cos(ang) * 5.6,
+              vy: Math.sin(ang) * 5.6,
+              dmg: e.dmg,
+              splash: e.kind === "cyberdemon" ? 2.4 : 0,
+              sourceKey: e.kind,
+              color: e.kind === "cyberdemon" ? packColor(255, 90, 30) :
+                     e.kind === "baron" ? packColor(80, 255, 110) :
+                     e.kind === "cacodemon" ? packColor(90, 210, 255) : packColor(255, 150, 40),
+              life: 3.2
+            });
+          }
+        }
+      }
+    }
+
+    if (player.grabbedBy && !player.grabbedBy.alive) player.grabbedBy = null;
+
+    if (gameMode === "horde" && aliveEnemiesCount === 0) {
+      hordeWave++;
+      player.hp = Math.min(100, player.hp + 20);
+      addAmmo("bull", 30);
+      addAmmo("shel", 8);
+      triggerScreenMelt();
+      buildDungeon(0);
+    }
+
+    updateMusic(dt, alertedCount);
+
+    // Projéteis Físicos 3D
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const pr = projectiles[i];
+      pr.x += pr.vx * dt;
+      pr.y += pr.vy * dt;
+      pr.life -= dt;
+
+      if (Math.random() < 0.75) {
+        particles.push({
+          x: pr.x, y: pr.y,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: (Math.random() - 0.5) * 0.6,
+          life: 0.16,
+          color: pr.color
+        });
+      }
+
+      const hitWall = pr.life <= 0 || !isPassable(pr.x, pr.y, 0.08);
+      if (hitWall) {
+        if (pr.kind === "molotov_bottle") {
+          fireZones.push({ x: pr.x, y: pr.y, life: 5.5, tick: 0 });
+          triggerExplosion(pr.x, pr.y, 2.4, 95, true, "molotov");
+        } else if (pr.splash > 0) {
+          triggerExplosion(pr.x, pr.y, pr.splash, pr.dmg, false, pr.sourceKey, pr.shooter || null);
+        }
+        projectiles.splice(i, 1);
+        continue;
+      }
+
+      let hitEntity = false;
+      for (const e of enemies) {
+        if (!e.alive || e === pr.shooter) continue;
+        if (Math.hypot(e.x - pr.x, e.y - pr.y) < e.radius + 0.18) {
+          if (pr.kind === "molotov_bottle") {
+            fireZones.push({ x: pr.x, y: pr.y, life: 5.5, tick: 0 });
+            triggerExplosion(pr.x, pr.y, 2.4, 95, true, "molotov");
+          } else if (pr.splash > 0) {
+            triggerExplosion(pr.x, pr.y, pr.splash, pr.dmg, false, pr.sourceKey, pr.shooter || null);
+          } else {
+            damageEnemy(e, pr.dmg, false, pr.owner === "enemy" ? pr.shooter : null);
+          }
+          hitEntity = true;
+          break;
+        }
+      }
+      if (hitEntity) {
+        projectiles.splice(i, 1);
+        continue;
+      }
+
+      if (pr.owner === "enemy" && Math.hypot(pr.x - player.x, pr.y - player.y) < 0.36) {
+        if (pr.splash > 0) {
+          triggerExplosion(pr.x, pr.y, pr.splash, pr.dmg, false, pr.sourceKey, pr.shooter);
+        } else {
+          damagePlayer(pr.dmg, pr.sourceKey, pr.x, pr.y);
+        }
+        projectiles.splice(i, 1);
+      }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+  }
+
+  // ============================================================================
+  // 16. RENDERIZAÇÃO 3D (RAYCASTING + FLICKERING LIGHTS + PORTAS VERTICAIS)
+  // ============================================================================
+  function render3D() {
+    if (!player || !grid.length) return;
+    const cfg = gameMode === "horde" ? { floor: 2, ceil: 1 } : LEVELS[currentLevelIdx];
+    const fTex = floorTextures[cfg.floor];
+    const cTex = ceilTextures[cfg.ceil];
+
+    const dirX = Math.cos(player.angle);
+    const dirY = Math.sin(player.angle);
+    const planeX = -dirY * FOV;
+    const planeY = dirX * FOV;
+
+    const crouchShift = player.crouching ? -14 : 0;
+    const speedBob = Math.sin(player.bob * 2) * Math.min(2.5, Math.hypot(player.vx, player.vy) * 0.55);
+    const halfH = ((VIEW_H >> 1) + crouchShift + speedBob) | 0;
+
+    const flicker = (Math.sin(elapsed * 19) * Math.cos(elapsed * 7) > 0.72) ? -0.14 : 0;
+    const previewBoost = menuPreviewActive ? 0.35 : 0.0;
+    const muzzleBoost = player.muzzle * 0.44 + flicker + previewBoost;
+    const flashBoost = player.flashlight ? 0.68 : 0.0;
+    const listen = player.listenMode;
+
+    const rayDirX0 = dirX - planeX;
+    const rayDirY0 = dirY - planeY;
+    const rayDirX1 = dirX + planeX;
+    const rayDirY1 = dirY + planeY;
+
+    for (let y = halfH + 1; y < VIEW_H; y++) {
+      const p = y - halfH;
+      const rowDist = (VIEW_H >> 1) / p;
+      const floorStepX = rowDist * (rayDirX1 - rayDirX0) / W;
+      const floorStepY = rowDist * (rayDirY1 - rayDirY0) / W;
+      let floorX = player.x + rowDist * rayDirX0;
+      let floorY = player.y + rowDist * rayDirY0;
+
+      const baseShade = Math.max(0.14, Math.min(1.05, 1.05 / (1 + rowDist * 0.38) + muzzleBoost));
+      const rowFloorOffset = y * W;
+      const ceilY = VIEW_H - 1 - (y - crouchShift * 2);
+
+      for (let x = 0; x < W; x++) {
+        const tx = ((floorX * TEX_SIZE) | 0) & 63;
+        const ty = ((floorY * TEX_SIZE) | 0) & 63;
+        const tIdx = (ty << 6) + tx;
+
+        const nx = (x / W) - 0.5;
+        const ny = (y - halfH) / VIEW_H;
+        const radialDist = nx * nx * 2.4 + ny * ny * 1.8;
+        const cone = radialDist < 0.36 ? (1 - radialDist / 0.36) : 0;
+        const beam = flashBoost * cone / (1 + rowDist * 0.16);
+        const shade = Math.min(1.22, baseShade + beam);
+
+        buf32[rowFloorOffset + x] = shadeColorFast(fTex[tIdx], shade, listen);
+        if (ceilY >= 0 && ceilY < halfH) {
+          buf32[ceilY * W + x] = shadeColorFast(cTex[tIdx], shade * 0.85, listen);
+        }
+
+        floorX += floorStepX;
+        floorY += floorStepY;
+      }
+    }
+
+    const horizonCol = packColor(14, 13, 16);
+    for (let y = 0; y <= halfH; y++) {
+      if (y >= 0 && y < VIEW_H) {
+        const row = y * W;
+        for (let x = 0; x < W; x++) {
+          if (buf32[row + x] === 0) buf32[row + x] = horizonCol;
+        }
+      }
+    }
+
+    // Raycasting DDA
+    for (let x = 0; x < W; x++) {
+      const cameraX = (2 * x) / W - 1;
+      const rayDirX = dirX + planeX * cameraX;
+      const rayDirY = dirY + planeY * cameraX;
+
+      let mapX = Math.floor(player.x);
+      let mapY = Math.floor(player.y);
+
+      const deltaDistX = rayDirX === 0 ? 1e30 : Math.abs(1 / rayDirX);
+      const deltaDistY = rayDirY === 0 ? 1e30 : Math.abs(1 / rayDirY);
+
+      let stepX, sideDistX, stepY, sideDistY;
+      if (rayDirX < 0) { stepX = -1; sideDistX = (player.x - mapX) * deltaDistX; }
+      else { stepX = 1; sideDistX = (mapX + 1.0 - player.x) * deltaDistX; }
+      if (rayDirY < 0) { stepY = -1; sideDistY = (player.y - mapY) * deltaDistY; }
+      else { stepY = 1; sideDistY = (mapY + 1.0 - player.y) * deltaDistY; }
+
+      let hit = TILE.EMPTY, side = 0, perpWallDist = 1, wallU = 0, doorOpenAmt = 0;
+
+      for (let iter = 0; iter < 64; iter++) {
+        if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; }
+        else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
+
+        if (mapX < 0 || mapY < 0 || mapX >= mapSize || mapY >= mapSize) {
+          hit = TILE.WALL_TECH;
+          perpWallDist = side === 0 ? sideDistX - deltaDistX : sideDistY - deltaDistY;
+          break;
+        }
+
+        const cell = grid[mapY][mapX];
+        if (isDoorTile(cell)) {
+          const dObj = doors[doorKey(mapX, mapY)];
+          const openAmt = dObj ? dObj.open : 0;
+          if (openAmt < 0.96) {
+            hit = cell;
+            doorOpenAmt = openAmt;
+            perpWallDist = side === 0 ? sideDistX - deltaDistX : sideDistY - deltaDistY;
+            let wx = side === 0 ? player.y + perpWallDist * rayDirY : player.x + perpWallDist * rayDirX;
+            wallU = wx - Math.floor(wx);
+            break;
+          }
+        } else if (cell !== TILE.EMPTY) {
+          hit = cell;
+          perpWallDist = side === 0 ? sideDistX - deltaDistX : sideDistY - deltaDistY;
+          let wx = side === 0 ? player.y + perpWallDist * rayDirY : player.x + perpWallDist * rayDirX;
+          wallU = wx - Math.floor(wx);
+          if ((side === 0 && rayDirX > 0) || (side === 1 && rayDirY < 0)) wallU = 1 - wallU;
+          break;
+        }
+      }
+
+      perpWallDist = perpWallDist < 0.05 ? 0.05 : perpWallDist;
+      zBuffer[x] = perpWallDist;
+
+      const lineHeight = (VIEW_H / perpWallDist) | 0;
+      let drawStart = (-lineHeight >> 1) + halfH;
+      let drawEnd = (lineHeight >> 1) + halfH;
+
+      if (isDoorTile(hit) && doorOpenAmt > 0) {
+        drawEnd -= (lineHeight * doorOpenAmt) | 0;
+      }
+
+      const clipStart = drawStart < 0 ? 0 : drawStart;
+      const clipEnd = drawEnd >= VIEW_H ? VIEW_H - 1 : drawEnd;
+
+      const texX = ((wallU * TEX_SIZE) | 0) & 63;
+      const tex = wallTextures[hit] || wallTextures[TILE.WALL_TECH];
+
+      const centerFactor = 1 - Math.abs(cameraX);
+      const cone = centerFactor > 0.35 ? ((centerFactor - 0.35) / 0.65) : 0;
+      const beam = flashBoost * cone * cone / (1 + perpWallDist * 0.16);
+      // Brilho próprio pulsante no EXIT para identificação clara à distância
+      const exitSelfGlow = isExitTile(hit) ? (0.28 + Math.sin(elapsed * 6) * 0.12) : 0;
+      let shade = Math.max(0.16, Math.min(1.25, 1.15 / (1 + perpWallDist * 0.28) + muzzleBoost + beam + exitSelfGlow));
+      if (side === 1) shade *= 0.74;
+
+      const step = TEX_SIZE / lineHeight;
+      let texPos = (clipStart - halfH + (lineHeight >> 1) + (lineHeight * doorOpenAmt)) * step;
+
+      for (let y = clipStart; y <= clipEnd; y++) {
+        const texY = (texPos | 0) & 63;
+        texPos += step;
+        buf32[y * W + x] = shadeColorFast(tex[(texY << 6) + texX], shade, listen);
+      }
+    }
+
+    // Sprites 3D (Inimigos + Cadáveres + Armas no chão + Itens)
+    renderList.length = 0;
+    for (const e of enemies) {
+      const stateFrame = !e.alive ? 4 : e.painTimer > 0 ? 3 : e.animFrame;
+      const texKey = `${e.kind}_${stateFrame}`;
+      renderList.push({
+        x: e.x, y: e.y,
+        tex: spriteBank[texKey] || spriteBank.zombieman_0,
+        scale: 1.0,
+        vShift: !e.alive ? 8 : 0,
+        flash: e.alive && e.hitFlash > 0,
+        xray: e.alive,
+        xrayColor: packColor(255, 220, 90)
+      });
+    }
+
+    for (const p of pickups) {
+      if (!p.alive) continue;
+      let tex = spriteBank[p.type];
+      let scale = 0.85;
+      let vShift = 18;
+      let xrayColor = packColor(90, 230, 255);
+      if (p.type === "weapon") {
+        tex = spriteBank[WEAPONS[p.weaponId].dropKey || "drop_shotgun"];
+        scale = 0.92;
+        vShift = 22;
+        xrayColor = packColor(80, 255, 130);
+      } else if (p.type === "barrel" || p.type === "pipe") {
+        scale = 1.0;
+        vShift = 0;
+      }
+      renderList.push({ x: p.x, y: p.y, tex, scale, vShift, flash: false, xray: true, xrayColor });
+    }
+
+    renderList.sort((a, b) =>
+      ((b.x - player.x) ** 2 + (b.y - player.y) ** 2) -
+      ((a.x - player.x) ** 2 + (a.y - player.y) ** 2)
+    );
+
+    const invDet = 1.0 / (planeX * dirY - dirX * planeY);
+
+    for (const sp of renderList) {
+      const sx = sp.x - player.x;
+      const sy = sp.y - player.y;
+      const tx = invDet * (dirY * sx - dirX * sy);
+      const ty = invDet * (-planeY * sx + planeX * sy);
+      if (ty <= 0.15) continue;
+
+      const screenX = ((W / 2) * (1 + tx / ty)) | 0;
+      const spH = Math.abs((VIEW_H / ty) * sp.scale) | 0;
+      const spW = spH;
+      const vOff = ((sp.vShift / ty) | 0);
+
+      const drawStartY = (-spH >> 1) + halfH + vOff;
+      const drawEndY = (spH >> 1) + halfH + vOff;
+      const drawStartX = (-spW >> 1) + screenX;
+      const drawEndX = (spW >> 1) + screenX;
+
+      const clipStartY = drawStartY < 0 ? 0 : drawStartY;
+      const clipEndY = drawEndY >= VIEW_H ? VIEW_H - 1 : drawEndY;
+      const clipStartX = drawStartX < 0 ? 0 : drawStartX;
+      const clipEndX = drawEndX >= W ? W - 1 : drawEndX;
+
+      const shade = Math.max(0.22, Math.min(1.18, 1.30 / (1 + ty * 0.25) + muzzleBoost + flashBoost * 0.65));
+
+      for (let stripe = clipStartX; stripe <= clipEndX; stripe++) {
+        const occluded = ty >= zBuffer[stripe];
+        if (occluded && (!listen || !sp.xray || ty > 12)) continue;
+
+        const texX = (((stripe - drawStartX) * TEX_SIZE) / spW) | 0;
+        if (texX < 0 || texX >= TEX_SIZE) continue;
+
+        for (let y = clipStartY; y <= clipEndY; y++) {
+          const texY = (((y - drawStartY) * TEX_SIZE) / spH) | 0;
+          if (texY < 0 || texY >= TEX_SIZE) continue;
+          const col = sp.tex[(texY << 6) + texX];
+          if (col !== 0) {
+            if (occluded && listen) {
+              if (((y + stripe + ((elapsed * 14) | 0)) & 1) === 0) {
+                buf32[y * W + stripe] = sp.xrayColor;
+              }
+            } else {
+              buf32[y * W + stripe] = sp.flash ? packColor(255, 210, 210) : shadeColorFast(col, shade, false);
+            }
+          }
+        }
+      }
+    }
+
+    // Projéteis Físicos Iluminados e Partículas em 3D
+    glowPoints.length = 0;
+    for (let i = 0; i < projectiles.length; i++) {
+      const p = projectiles[i];
+      glowPoints.push({ x: p.x, y: p.y, col: p.color, rad: p.kind === "bfg" ? 7 : 4.5 });
+    }
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      glowPoints.push({ x: p.x, y: p.y, col: p.color, rad: 2.0 });
+    }
+    for (const gp of glowPoints) {
+      const sx = gp.x - player.x;
+      const sy = gp.y - player.y;
+      const tx = invDet * (dirY * sx - dirX * sy);
+      const ty = invDet * (-planeY * sx + planeX * sy);
+      if (ty <= 0.15) continue;
+      const cx = ((W / 2) * (1 + tx / ty)) | 0;
+      const cy = halfH;
+      const r = Math.max(1, ((gp.rad * 2.2) / ty) | 0);
+      for (let dy = -r; dy <= r; dy++) {
+        for (let dx = -r; dx <= r; dx++) {
+          if (dx * dx + dy * dy > r * r) continue;
+          const px = cx + dx, py = cy + dy;
+          if (px >= 0 && px < W && py >= 0 && py < VIEW_H && ty < zBuffer[px]) {
+            buf32[py * W + px] = gp.col;
+          }
+        }
+      }
+    }
+
+    // Efeito DOOM Screen Melt se ativo
+    if (meltTimer > 0) {
+      const progress = 1.0 - (meltTimer / MELT_DURATION);
+      const baseDrop = (progress * (H + 45)) | 0;
+      for (let x = 0; x < W; x++) {
+        const drop = baseDrop + meltColumnOffsets[x];
+        if (drop <= 0) {
+          for (let y = 0; y < H; y++) buf32[y * W + x] = meltSnapshot[y * W + x];
+        } else if (drop < H) {
+          for (let y = drop; y < H; y++) {
+            buf32[y * W + x] = meltSnapshot[(y - drop) * W + x];
+          }
+        }
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  // ============================================================================
+  // 17. ARMAS ANIMADAS EM 1ª PESSOA + STATUS BAR CLÁSSICA DO DOOM (1993)
+  // ============================================================================
+  function renderWeaponAndHUD() {
+    const w = WEAPONS[player.weapon];
+    const speedMag = Math.min(1.2, Math.hypot(player.vx, player.vy) / 3.8);
+    const vibX = w.id === 0 ? (Math.random() - 0.5) * 3.2 : 0;
+    const vibY = w.id === 0 ? (Math.random() - 0.5) * 2.6 : 0;
+    const bobX = Math.sin(player.bob) * 6 * speedMag + vibX;
+    const bobY = Math.abs(Math.cos(player.bob)) * 4.5 * speedMag + player.recoil + vibY;
+    const wx = (W >> 1) + bobX;
+    const wy = VIEW_H - 36 + bobY;
+
+    if (player.muzzle > 0.35 && w.id !== 0 && !w.stealth) {
+      ctx.fillStyle = w.id === 7 ? "rgba(80, 255, 110, 0.92)" :
+                      w.id === 6 ? "rgba(80, 215, 255, 0.90)" : "rgba(255, 220, 95, 0.90)";
+      ctx.beginPath();
+      ctx.arc(wx, wy - 12, 15 * player.muzzle, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const cdRatio = player.maxCooldown > 0 ? (player.cooldown / player.maxCooldown) : 0;
+    const isPumping = (w.id === 2 || w.id === 3) && cdRatio > 0.25 && cdRatio < 0.72;
+
+    if (isPumping && w.id === 2) {
+      ctx.save();
+      ctx.translate(wx, wy + 12);
+      ctx.rotate(-0.22);
+      ctx.fillStyle = "#4d3623"; ctx.fillRect(-10, -14, 20, 32);
+      ctx.fillStyle = "#525860"; ctx.fillRect(-4, -28, 8, 22);
+      ctx.fillStyle = "#7a5230"; ctx.fillRect(-6, -16, 12, 8);
+      ctx.restore();
+    } else if (isPumping && w.id === 3) {
+      ctx.save();
+      ctx.translate(wx, wy + 14);
+      ctx.rotate(0.24);
+      ctx.fillStyle = "#3d2817"; ctx.fillRect(-13, -12, 26, 30);
+      ctx.fillStyle = "#32373d"; ctx.fillRect(-8, -24, 16, 16);
+      ctx.fillStyle = "#d92626"; ctx.fillRect(-5, -26, 4, 4); ctx.fillRect(1, -26, 4, 4);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#202226";
+      ctx.fillRect(wx - 15, wy - 2, 30, 44);
+      ctx.fillStyle = w.color;
+      ctx.fillRect(wx - 11, wy - 10, 22, 22);
+      ctx.fillStyle = "#111";
+      ctx.fillRect(wx - 4, wy - 16, 8, 11);
+
+      if (w.id === 0) {
+        ctx.fillStyle = player.chainsawOverheated ? "#ff3b2f" : "#8a949e";
+        ctx.fillRect(wx - 5, wy - 28, 10, 20);
+        ctx.fillStyle = "#e2e8f0";
+        const toothOff = ((elapsed * 28) | 0) % 4;
+        for (let ty = -26 + toothOff; ty < -10; ty += 4) {
+          ctx.fillRect(wx - 7, wy + ty, 2, 2);
+          ctx.fillRect(wx + 5, wy + ty, 2, 2);
+        }
+      } else if (w.id === 1 && player.silencerDurability > 0) {
+        ctx.fillStyle = "#3a4046"; ctx.fillRect(wx - 3, wy - 25, 6, 11);
+        ctx.fillStyle = "#38bdf8"; ctx.fillRect(wx - 3, wy - 19, 6, 2);
+      } else if (w.id === 3) {
+        ctx.fillStyle = "#111";
+        ctx.fillRect(wx - 8, wy - 16, 6, 11);
+        ctx.fillRect(wx + 2, wy - 16, 6, 11);
+      } else if (w.id === 4) {
+        const spin = ((elapsed * 20) | 0) % 2;
+        ctx.fillStyle = "#7c8794";
+        ctx.fillRect(wx - 9 + spin, wy - 19, 4, 14);
+        ctx.fillRect(wx - 2, wy - 20, 4, 15);
+        ctx.fillRect(wx + 5 - spin, wy - 19, 4, 14);
+      } else if (w.id === 5) {
+        ctx.fillStyle = "#3f4a32"; ctx.fillRect(wx - 8, wy - 22, 16, 18);
+        ctx.fillStyle = "#111"; ctx.fillRect(wx - 5, wy - 24, 10, 6);
+      } else if (w.id === 6) {
+        ctx.fillStyle = "#38bdf8"; ctx.fillRect(wx - 6, wy - 20, 12, 14);
+        ctx.fillStyle = "#bae6fd"; ctx.fillRect(wx - 2, wy - 22, 4, 12);
+      } else if (w.id === 7) {
+        ctx.fillStyle = "#2b323b"; ctx.fillRect(wx - 18, wy - 14, 36, 24);
+        ctx.fillStyle = "#39ff5a"; ctx.fillRect(wx - 10, wy - 18, 20, 10);
+      }
+    }
+
+    const cx = W >> 1, cy = VIEW_H >> 1;
+    ctx.fillStyle = player.listenMode ? "#63eaff" : "#b8ffd4";
+    ctx.fillRect(cx - 4, cy, 3, 1);
+    ctx.fillRect(cx + 2, cy, 3, 1);
+    ctx.fillRect(cx, cy - 4, 1, 3);
+    ctx.fillRect(cx, cy + 2, 1, 3);
+
+    // Prompts contextuais na mira (usando aliveEnemiesCount em cache O(1))
+    let prompt = "";
+    let promptColor = "#ffdf6e";
+
+    for (const e of enemies) {
+      if (e.alive && !e.alerted && Math.hypot(e.x - player.x, e.y - player.y) < 1.45) {
+        prompt = `[F] EXECUÇÃO FURTIVA (${e.name.toUpperCase()})`;
+        promptColor = "#ff5c4d";
+        break;
+      }
+    }
+    if (!prompt) {
+      for (const p of pickups) {
+        if (!p.alive) continue;
+        if (Math.hypot(p.x - player.x, p.y - player.y) < 1.25) {
+          if (p.type === "weapon") { prompt = `[E] PEGAR ${WEAPONS[p.weaponId].name}`; promptColor = "#52ff88"; break; }
+          if (p.type === "audiolog") { prompt = "[E] OUVIR REGISTRO DE ÁUDIO UAC"; promptColor = "#63eaff"; break; }
+        }
+      }
+    }
+    if (!prompt) {
+      const lookHit = findInteractableWallTile();
+      if (lookHit) {
+        if (isDoorTile(lookHit.tile)) { prompt = "[E] ABRIR PORTA"; promptColor = "#ffdf6e"; }
+        else if (isExitTile(lookHit.tile)) {
+          if (aliveEnemiesCount > 0) {
+            prompt = `[BLOQUEADO] ELIMINE TODOS OS INIMIGOS (${aliveEnemiesCount} RESTANTES)`;
+            promptColor = "#ff4538";
+          } else {
+            prompt = "[E] ATIVAR EXIT (SETOR LIMPO)";
+            promptColor = "#52ff88";
+          }
+        } else if (lookHit.tile === TILE.WORKBENCH) {
+          prompt = "[E] ABRIR BANCADA DE ENGENHARIA";
+          promptColor = "#63eaff";
+        }
+      }
+    }
+    if (prompt) {
+      ctx.font = "bold 8px monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#000";
+      ctx.fillText(prompt, cx + 1, cy + 16);
+      ctx.fillStyle = promptColor;
+      ctx.fillText(prompt, cx, cy + 15);
+    }
+
+    if (player.listenMode) {
+      ctx.strokeStyle = "rgba(99, 234, 255, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, W - 4, VIEW_H - 4);
+      ctx.font = "bold 8px monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#63eaff";
+      ctx.fillText("(( MODO ESCUTA ATIVO ))", cx, 12);
+    }
+
+    // Micro-barra tática de Survival Horror sobre a barra do DOOM
+    ctx.font = "bold 7px monospace";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(8, 8, 10, 0.80)";
+    ctx.fillRect(4, VIEW_H - 13, 274, 11);
+    ctx.fillStyle = player.flashlight ? "#ffdf6e" : "#8c8880";
+    ctx.fillText(`LUZ:${Math.ceil(player.battery)}%`, 7, VIEW_H - 5);
+    ctx.fillStyle = player.stamina < 25 ? "#ff4136" : "#52ff88";
+    ctx.fillText(`STM:${Math.ceil(player.stamina)}%`, 56, VIEW_H - 5);
+    ctx.fillStyle = "#63eaff";
+    ctx.fillText(`SUP:${player.supplies}`, 106, VIEW_H - 5);
+    ctx.fillStyle = "#ffae42";
+    ctx.fillText(`PEÇ:${player.parts}`, 144, VIEW_H - 5);
+    ctx.fillStyle = "#f472b6";
+    ctx.fillText(`SHIV:${player.shivs}`, 182, VIEW_H - 5);
+    if (player.keys.blue) {
+      ctx.fillStyle = "#3b82f6";
+      ctx.fillText("[KEY:AZUL]", 224, VIEW_H - 5);
+    }
+
+    if (player.dmgFlash > 0) {
+      ctx.fillStyle = `rgba(215, 12, 12, ${player.dmgFlash * 0.44})`;
+      ctx.fillRect(0, 0, W, VIEW_H);
+    }
+    if (player.pickupFlash > 0) {
+      ctx.fillStyle = `rgba(255, 210, 65, ${player.pickupFlash * 0.30})`;
+      ctx.fillRect(0, 0, W, VIEW_H);
+    }
+
+    if (bannerTimer > 0) {
+      ctx.font = "bold 8.5px monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#000";
+      ctx.fillText(bannerText, (W >> 1) + 1, 23);
+      ctx.fillStyle = "#ffdf6e";
+      ctx.fillText(bannerText, W >> 1, 22);
+    }
+
+    if (paused && document.getElementById("workbenchOverlay").style.display !== "flex" &&
+        document.getElementById("intermissionOverlay").style.display !== "flex") {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+      ctx.fillRect(0, 0, W, VIEW_H);
+      ctx.font = "bold 12px monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffdf6e";
+      ctx.fillText("JOGO PAUSADO — PRESSIONE [P] OU CLIQUE NA TELA", cx, cy);
+    }
+
+    // BARRA DE STATUS CLÁSSICA DO DOOM (1993)
+    ctx.fillStyle = "#48484c";
+    ctx.fillRect(0, VIEW_H, W, HUD_H);
+    ctx.fillStyle = "#3a3a3e";
+    for (let sx = 0; sx < W; sx += 4) {
+      ctx.fillRect(sx, VIEW_H + 2, 2, HUD_H - 4);
+    }
+    ctx.fillStyle = "#7a7a7a";
+    ctx.fillRect(0, VIEW_H, W, 2);
+    ctx.fillStyle = "#1a1a1a";
+    ctx.fillRect(0, H - 2, W, 2);
+
+    const drawBevelBox = (bx, bw, label, val, valCol) => {
+      ctx.fillStyle = "#262528";
+      ctx.fillRect(bx, VIEW_H + 3, bw, HUD_H - 6);
+      ctx.fillStyle = "#1a1a1a";
+      ctx.fillRect(bx, VIEW_H + 3, bw, 1);
+      ctx.fillRect(bx, VIEW_H + 3, 1, HUD_H - 6);
+      ctx.fillStyle = "#7a7a7a";
+      ctx.fillRect(bx, VIEW_H + HUD_H - 4, bw, 1);
+      ctx.fillRect(bx + bw - 1, VIEW_H + 3, 1, HUD_H - 6);
+
+      ctx.fillStyle = "#6e6e72";
+      ctx.fillRect(bx + 2, VIEW_H + 5, 1, 1);
+      ctx.fillRect(bx + bw - 3, VIEW_H + 5, 1, 1);
+
+      ctx.font = "bold 13px monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#110404";
+      ctx.fillText(val, bx + bw / 2 + 1, VIEW_H + 20);
+      ctx.fillStyle = valCol;
+      ctx.fillText(val, bx + bw / 2, VIEW_H + 19);
+
+      ctx.font = "bold 7px monospace";
+      ctx.fillStyle = "#b5b2ba";
+      ctx.fillText(label, bx + bw / 2, VIEW_H + 31);
+    };
+
+    const curAmmoVal = w.id === 0 ? `${Math.ceil(player.fuel)}%` : String(player.ammos[w.ammoType] || 0).padStart(3, "0");
+    drawBevelBox(3, 50, w.id === 0 ? "FUEL" : "AMMO", curAmmoVal, "#ff2e24");
+    drawBevelBox(56, 54, "HEALTH", `${player.hp}%`, "#ff2e24");
+
+    ctx.fillStyle = "#262528";
+    ctx.fillRect(113, VIEW_H + 3, 52, HUD_H - 6);
+    ctx.strokeStyle = "#1a1a1a";
+    ctx.strokeRect(113.5, VIEW_H + 3.5, 51, HUD_H - 7);
+    ctx.font = "bold 7px monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#b5b2ba";
+    ctx.fillText("ARMS", 139, VIEW_H + 31);
+
+    for (let i = 1; i <= 6; i++) {
+      const col = (i - 1) % 3;
+      const row = Math.floor((i - 1) / 3);
+      const ax = 123 + col * 16;
+      const ay = VIEW_H + 12 + row * 10;
+      ctx.font = "bold 8px monospace";
+      ctx.fillStyle = player.weapon === i ? "#ffdf38" : player.unlocked[i] ? "#d4a017" : "#4a484f";
+      ctx.fillText(String(i + 1), ax, ay);
+    }
+
+    // DOOMGUY FACE REATIVO
+    const fx = 168, fy = VIEW_H + 3, fw = 28, fh = HUD_H - 6;
+    ctx.fillStyle = "#1c1b1e";
+    ctx.fillRect(fx, fy, fw, fh);
+    ctx.strokeStyle = "#7a7a7a";
+    ctx.strokeRect(fx + 0.5, fy + 0.5, fw - 1, fh - 1);
+
+    ctx.fillStyle = "#593b28";
+    ctx.fillRect(fx + 7, fy + 4, 14, 4);
+    ctx.fillStyle = "#c99474";
+    ctx.fillRect(fx + 7, fy + 7, 14, 18);
+    ctx.fillRect(fx + 9, fy + 25, 10, 3);
+
+    const eyeShift = facePainTimer > 0 ? faceHitDir : faceLook;
+    ctx.fillStyle = player.listenMode ? "#ffdf38" : player.hp <= 20 ? "#ff2a2a" : "#ffffff";
+    ctx.fillRect(fx + 9 + eyeShift, fy + 12, 3, 2);
+    ctx.fillRect(fx + 16 + eyeShift, fy + 12, 3, 2);
+    if (!player.listenMode) {
+      ctx.fillStyle = "#111";
+      ctx.fillRect(fx + 10 + eyeShift, fy + 12, 1, 2);
+      ctx.fillRect(fx + 17 + eyeShift, fy + 12, 1, 2);
+    }
+
+    if (faceGrin > 0) {
+      ctx.fillStyle = "#fff8dc";
+      ctx.fillRect(fx + 9, fy + 19, 10, 3);
+      ctx.fillStyle = "#5c1414";
+      ctx.fillRect(fx + 10, fy + 20, 8, 1);
+    } else if (facePainTimer > 0) {
+      ctx.fillStyle = "#4a0c0c";
+      ctx.fillRect(fx + 11, fy + 18, 6, 5);
+    } else {
+      ctx.fillStyle = "#6b2420";
+      ctx.fillRect(fx + 10, fy + 20, 8, 2);
+    }
+
+    if (player.hp < 80) { ctx.fillStyle = "#a81414"; ctx.fillRect(fx + 8, fy + 15, 2, 4); }
+    if (player.hp < 60) { ctx.fillStyle = "#b81818"; ctx.fillRect(fx + 18, fy + 14, 2, 6); }
+    if (player.hp < 40) { ctx.fillStyle = "#cc1414"; ctx.fillRect(fx + 12, fy + 22, 4, 5); ctx.fillRect(fx + 9, fy + 8, 3, 3); }
+    if (player.hp < 20) { ctx.fillStyle = "#e01010"; ctx.fillRect(fx + 7, fy + 17, 14, 8); }
+
+    drawBevelBox(199, 54, "ARMOR", `${player.armor}%`, "#ff2e24");
+
+    const rx = 256, rw = 101;
+    ctx.fillStyle = "#262528";
+    ctx.fillRect(rx, VIEW_H + 3, rw, HUD_H - 6);
+    ctx.strokeStyle = "#1a1a1a";
+    ctx.strokeRect(rx + 0.5, VIEW_H + 3.5, rw - 1, HUD_H - 7);
+
+    const ammoRows = [
+      { label: "BULL", val: player.ammos.bull, max: getMaxAmmo("bull") },
+      { label: "SHEL", val: player.ammos.shel, max: getMaxAmmo("shel") },
+      { label: "RCKT", val: player.ammos.rckt, max: getMaxAmmo("rckt") },
+      { label: "CELL", val: player.ammos.cell, max: getMaxAmmo("cell") }
+    ];
+    ctx.font = "bold 6.5px monospace";
+    ammoRows.forEach((row, idx) => {
+      const ry = VIEW_H + 10 + idx * 7.5;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#b5b2ba";
+      ctx.fillText(row.label, rx + 5, ry);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#ffcf48";
+      ctx.fillText(`${String(row.val).padStart(3, "0")}/${String(row.max).padStart(3, "0")}`, rx + rw - 5, ry);
+    });
+
+    renderMinimap();
+  }
+
+  // ============================================================================
+  // 18. CORES UNIFICADAS DE TILES NO MAPA + AUTOMAPA VETORIAL (TAB) + MINI-MAPA
+  // ============================================================================
+  function getTileMapColor(tile, x, y, isAutomap = false) {
+    if (tile === TILE.EMPTY) return isAutomap ? null : "#191c22";
+    if (isDoorTile(tile)) {
+      const isOpen = doors[doorKey(x, y)]?.open > 0.7;
+      if (isOpen) return "#2e7a48";
+      if (tile === TILE.DOOR_BLUE) return "#3b82f6";
+      if (tile === TILE.DOOR_YELLOW) return "#facc15";
+      if (tile === TILE.DOOR_RED) return "#ef4444";
+      return isAutomap ? "#ffdf38" : "#f0c238";
+    }
+    if (tile === TILE.EXIT_LOCKED) {
+      return ((elapsed * 6) | 0) % 2 === 0 ? "#ff3b30" : "#991b1b";
+    }
+    if (tile === TILE.EXIT_UNLOCKED) return "#38ff7a";
+    if (tile === TILE.WORKBENCH) return "#38bdf8";
+    return isAutomap ? "#cc2929" : "#8f3232";
+  }
+
+  function renderMinimap() {
+    if (minimapZoom === 0 && !automapOpen) return;
+
+    if (automapOpen) {
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(8, 8, W - 16, VIEW_H - 16);
+      ctx.strokeStyle = "#b82020";
+      ctx.strokeRect(8.5, 8.5, W - 17, VIEW_H - 17);
+
+      const cell = Math.floor(Math.min((W - 36) / mapSize, (VIEW_H - 42) / mapSize));
+      const ox = ((W - mapSize * cell) >> 1);
+      const oy = 24 + (((VIEW_H - 34) - mapSize * cell) >> 1);
+
+      ctx.font = "bold 8px monospace";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ff2e24";
+      ctx.fillText(`AUTOMAP · ${gameMode === "horde" ? `MODO HORDA (ONDA ${hordeWave})` : LEVELS[currentLevelIdx].name}`, 16, 19);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#ffdf6e";
+      ctx.fillText(`KILLS: ${player.kills} · RESTANTES: ${aliveEnemiesCount}`, W - 16, 19);
+
+      for (let y = 0; y < mapSize; y++) {
+        for (let x = 0; x < mapSize; x++) {
+          if (!explored[y][x]) continue;
+          const col = getTileMapColor(grid[y][x], x, y, true);
+          if (!col) continue;
+          ctx.strokeStyle = col;
+          ctx.strokeRect(ox + x * cell + 0.5, oy + y * cell + 0.5, cell - 1, cell - 1);
+        }
+      }
+
+      if (radarRevealTimer > 0) {
+        for (const e of enemies) {
+          if (!e.alive) continue;
+          ctx.fillStyle = "#ff2e2e";
+          ctx.fillRect(ox + e.x * cell - 2, oy + e.y * cell - 2, 4, 4);
+        }
+      }
+
+      const px = ox + player.x * cell;
+      const py = oy + player.y * cell;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(px + Math.cos(player.angle) * 5, py + Math.sin(player.angle) * 5);
+      ctx.lineTo(px + Math.cos(player.angle + 2.4) * 4, py + Math.sin(player.angle + 2.4) * 4);
+      ctx.lineTo(px + Math.cos(player.angle - 2.4) * 4, py + Math.sin(player.angle - 2.4) * 4);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.lineWidth = 1;
+      return;
+    }
+
+    const boxSize = minimapZoom === 4 ? 72 : 94;
+    const mx0 = W - boxSize - 6;
+    const my0 = 6;
+    const cell = minimapZoom;
+    const rad = Math.floor(boxSize / (2 * cell));
+
+    ctx.fillStyle = "rgba(8, 9, 12, 0.85)";
+    ctx.fillRect(mx0, my0, boxSize, boxSize + 10);
+    ctx.strokeStyle = "#9e2b2b";
+    ctx.strokeRect(mx0 + 0.5, my0 + 0.5, boxSize - 1, boxSize + 9);
+
+    ctx.font = "bold 6px monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffdf6e";
+    ctx.fillText(gameMode === "horde" ? `ONDA ${hordeWave}` : `SETOR ${currentLevelIdx + 1}/10`, mx0 + boxSize / 2, my0 + 7);
+
+    const mapTop = my0 + 10;
+    const centerX = mx0 + boxSize / 2;
+    const centerY = mapTop + boxSize / 2;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(mx0 + 1, mapTop, boxSize - 2, boxSize - 1);
+    ctx.clip();
+
+    const pCellX = Math.floor(player.x);
+    const pCellY = Math.floor(player.y);
+
+    for (let dy = -rad - 1; dy <= rad + 1; dy++) {
+      for (let dx = -rad - 1; dx <= rad + 1; dx++) {
+        const gx = pCellX + dx;
+        const gy = pCellY + dy;
+        if (gx < 0 || gx >= mapSize || gy < 0 || gy >= mapSize) continue;
+        if (!explored[gy][gx]) continue;
+
+        const sx = centerX + (gx - player.x) * cell;
+        const sy = centerY + (gy - player.y) * cell;
+        ctx.fillStyle = getTileMapColor(grid[gy][gx], gx, gy, false);
+        ctx.fillRect(sx, sy, cell + 0.5, cell + 0.5);
+      }
+    }
+
+    for (const nr of noiseRipples) {
+      ctx.strokeStyle = `rgba(255, 210, 90, ${nr.life})`;
+      ctx.beginPath();
+      ctx.arc(centerX + (nr.x - player.x) * cell, centerY + (nr.y - player.y) * cell, nr.r * cell, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    for (const p of pickups) {
+      if (!p.alive || p.type === "barrel" || p.type === "pipe") continue;
+      if (!explored[Math.floor(p.y)][Math.floor(p.x)] && !player.listenMode) continue;
+      const sx = centerX + (p.x - player.x) * cell;
+      const sy = centerY + (p.y - player.y) * cell;
+      ctx.fillStyle = p.type === "weapon" ? "#52ff88" : p.type === "key_blue" ? "#3b82f6" : "#52d9ff";
+      ctx.fillRect(sx - 1.2, sy - 1.2, 2.4, 2.4);
+    }
+
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      if (!explored[Math.floor(e.y)][Math.floor(e.x)] && !player.listenMode && radarRevealTimer <= 0) continue;
+      const sx = centerX + (e.x - player.x) * cell;
+      const sy = centerY + (e.y - player.y) * cell;
+      ctx.fillStyle = radarRevealTimer > 0 ? "#ffdf38" : "#ff2e2e";
+      ctx.fillRect(sx - 1.5, sy - 1.5, 3, 3);
+    }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(centerX - 1.5, centerY - 1.5, 3, 3);
+    ctx.restore();
+  }
+
+  // ============================================================================
+  // 19. LOOP PRINCIPAL BLINDADO (CANCELANIMATIONFRAME) & CONTROLES
+  // ============================================================================
+  let lastTime = 0;
+
+  function renderMenuPreview(ts) {
+    if (!menuPreviewActive || running) {
+      rafId = null;
+      return;
+    }
+    const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+    lastTime = ts;
+    elapsed += dt;
+    if (player) {
+      player.angle += dt * 0.35;
+      render3D();
+    }
+    rafId = requestAnimationFrame(renderMenuPreview);
+  }
+
+  function bootAttractPreview() {
+    stopLoop();
+    ensureAssetsBuilt();
+    loadUnlockedLevel();
+    menuPreviewActive = true;
+    running = false;
+    gameMode = "campaign";
+    player = createFreshPlayer(null);
+    buildDungeon(maxUnlockedLevel);
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(renderMenuPreview);
+  }
+
+  function loop(ts) {
+    if (!running) {
+      rafId = null;
+      return;
+    }
+    const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+    lastTime = ts;
+
+    if (meltTimer > 0) meltTimer = Math.max(0, meltTimer - dt);
+
+    if (!paused) {
+      update(dt);
+    }
+    render3D();
+    renderWeaponAndHUD();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function createFreshPlayer(savedData = null) {
+    return {
+      x: 3.5, y: 3.5, vx: 0, vy: 0, angle: 0,
+      hp: savedData ? Math.max(50, savedData.hp) : 100,
+      armor: savedData ? savedData.armor : 25,
+      ammos: savedData && savedData.ammos
+        ? { ...savedData.ammos }
+        : { bull: 50, shel: 8, rckt: 2, cell: 0 },
+      fuel: savedData ? savedData.fuel : 100,
+      chainsawHeat: 0,
+      chainsawOverheated: false,
+      supplies: savedData ? savedData.supplies : 2,
+      parts: savedData ? savedData.parts : 2,
+      shivs: savedData ? savedData.shivs : 1,
+      battery: 100,
+      stamina: 100,
+      crouching: false,
+      flashlight: true,
+      listenMode: false,
+      silencerDurability: 0,
+      silencerHeat: 0,
+      grabbedBy: null,
+      keys: { blue: false, yellow: false, red: false },
+      weapon: 1,
+      unlocked: savedData ? savedData.unlocked : [true, true, false, false, false, false, false, false],
+      upgrades: savedData ? savedData.upgrades : { damage: 1, fireRate: 1, capacity: 1, silencer: 1 },
+      cooldown: 0, maxCooldown: 0.24, muzzle: 0, dmgFlash: 0, pickupFlash: 0, recoil: 0, shake: 0, bob: 0, stepTimer: 0,
+      kills: savedData ? savedData.kills : 0,
+      stealthKills: savedData ? savedData.stealthKills : 0,
+      score: savedData ? savedData.score : 0,
+      lastKiller: null,
+      damageLog: []
+    };
+  }
+
+  function startGame(useSave = false) {
+    stopLoop();
+    initAudio();
+    ensureAssetsBuilt();
+    loadUnlockedLevel();
+    clearInputs();
+
+    let saved = null;
+    if (useSave) {
+      try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (_) {}
+    }
+
+    gameMode = document.getElementById("modeSelect").value;
+    hordeWave = 1;
+    const requestedLvl = saved ? saved.levelIdx : (parseInt(document.getElementById("levelSelect").value, 10) || 0);
+    if (gameMode === "campaign" && requestedLvl > maxUnlockedLevel) {
+      currentLevelIdx = maxUnlockedLevel;
+    } else {
+      currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, requestedLvl));
+    }
+    diffMult = saved ? saved.diffMult : (parseFloat(document.getElementById("diffSelect").value) || 1.15);
+
+    menuPreviewActive = false;
+    player = createFreshPlayer(saved);
+    buildDungeon(currentLevelIdx);
+
+    document.getElementById("overlay").style.display = "none";
+    document.getElementById("deathOverlay").style.display = "none";
+    document.getElementById("workbenchOverlay").style.display = "none";
+    document.getElementById("intermissionOverlay").style.display = "none";
+
+    render3D();
+    renderWeaponAndHUD();
+    triggerScreenMelt();
+
+    running = true;
+    setPaused(false);
+    lastTime = performance.now();
+
+    try {
+      const p = canvas.requestPointerLock();
+      if (p && p.catch) p.catch(() => {});
+    } catch (_) {}
+    rafId = requestAnimationFrame(loop);
+  }
+
+  document.getElementById("startBtn").addEventListener("click", () => startGame(false));
+  document.getElementById("loadSaveBtn").addEventListener("click", () => startGame(true));
+  document.getElementById("closeWbBtn").addEventListener("click", closeWorkbenchUI);
+  document.getElementById("nextLevelBtn").addEventListener("click", advanceLevel);
+
+  document.getElementById("musicMenuBtn").addEventListener("click", () => {
+    musicEnabled = !musicEnabled;
+    document.getElementById("musicMenuBtn").textContent = `MÚSICA MIDI: ${musicEnabled ? "ON" : "OFF"}`;
+  });
+
+  document.getElementById("retryLevelBtn").addEventListener("click", () => {
+    stopLoop();
+    document.getElementById("deathOverlay").style.display = "none";
+    player = createFreshPlayer(null);
+    buildDungeon(currentLevelIdx);
+    render3D();
+    renderWeaponAndHUD();
+    triggerScreenMelt();
+    running = true;
+    setPaused(false);
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  });
+
+  document.getElementById("backMenuBtn").addEventListener("click", () => {
+    clearInputs();
+    document.getElementById("deathOverlay").style.display = "none";
+    document.getElementById("overlay").style.display = "flex";
+    checkSavedGame();
+    bootAttractPreview();
+  });
+
+  document.getElementById("hudFsBtn").addEventListener("click", toggleFullscreen);
+  document.getElementById("fsBtn").addEventListener("click", toggleFullscreen);
+  document.getElementById("deathFsBtn").addEventListener("click", toggleFullscreen);
+
+  window.addEventListener("contextmenu", e => { if (running) e.preventDefault(); });
+
+  canvas.addEventListener("mousedown", e => {
+    if (!running) return;
+    if (paused && document.getElementById("workbenchOverlay").style.display !== "flex" &&
+        document.getElementById("intermissionOverlay").style.display !== "flex") {
+      setPaused(false);
+      return;
+    }
+    if (paused) return;
+    initAudio();
+    if (document.pointerLockElement !== canvas) {
+      try {
+        const p = canvas.requestPointerLock();
+        if (p && p.catch) p.catch(() => {});
+      } catch (_) {}
+    }
+    mouseState.x = e.clientX;
+    mouseState.y = e.clientY;
+    mouseState.inside = true;
+    if (e.button === 0) mouseState.leftDown = true;
+    if (e.button === 2) { e.preventDefault(); mouseState.rightDown = true; }
+  });
+
+  window.addEventListener("mouseup", e => {
+    if (e.button === 0) mouseState.leftDown = false;
+    if (e.button === 2) mouseState.rightDown = false;
+  });
+
+  // Limpa entradas e pausa o jogo automaticamente ao perder foco da janela
+  window.addEventListener("blur", () => {
+    clearInputs();
+    mouseState.inside = false;
+    if (running && !paused && player && player.hp > 0) {
+      setPaused(true);
+    }
+  });
+
+  window.addEventListener("mousemove", e => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width > 0) mouseState.normX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    mouseState.inside = true;
+
+    if (!running || paused || !player) {
+      mouseState.x = e.clientX;
+      mouseState.y = e.clientY;
+      return;
+    }
+
+    if (document.pointerLockElement === canvas) {
+      player.angle += e.movementX * 0.0032;
+    } else {
+      if (mouseState.x !== null) {
+        player.angle += (e.clientX - mouseState.x) * 0.0045;
+      }
+      mouseState.x = e.clientX;
+      mouseState.y = e.clientY;
+    }
+  });
+
+  window.addEventListener("wheel", e => {
+    if (!running || paused || !player) return;
+    e.preventDefault();
+    const dir = e.deltaY > 0 ? 1 : -1;
+    for (let i = 1; i <= 8; i++) {
+      const next = (player.weapon + dir * i + 8) % 8;
+      if (player.unlocked[next]) { player.weapon = next; break; }
+    }
+  }, { passive: false });
+
+  window.addEventListener("keydown", e => {
+    keys[e.code] = true;
+    if (e.code === "F11") {
+      if (window.self === window.top) e.preventDefault();
+      toggleFullscreen();
+      return;
+    }
+    if (!running || !player) return;
+
+    if (e.code === "KeyP" && document.getElementById("workbenchOverlay").style.display !== "flex" &&
+        document.getElementById("intermissionOverlay").style.display !== "flex") {
+      setPaused(!paused);
+      return;
+    }
+
+    if (paused && document.getElementById("workbenchOverlay").style.display === "flex") {
+      if (e.code === "Escape" || e.code === "KeyE") closeWorkbenchUI();
+      return;
+    }
+    if (paused) return;
+
+    if (e.code >= "Digit1" && e.code <= "Digit8") {
+      const idx = parseInt(e.code.replace("Digit", ""), 10) - 1;
+      if (player.unlocked[idx]) player.weapon = idx;
+      else showBanner(`${WEAPONS[idx].name} AINDA NÃO ENCONTRADA NO CHÃO`);
+    } else if (e.code === "KeyE") {
+      interact();
+    } else if (e.code === "KeyF") {
+      stealthTakedown();
+    } else if (e.code === "KeyL") {
+      if (player.battery > 5) {
+        player.flashlight = !player.flashlight;
+        sfx("flashlight");
+      } else {
+        showBanner("BATERIA INSUFICIENTE!");
+      }
+    } else if (e.code === "KeyG") {
+      craftMolotov();
+    } else if (e.code === "KeyH") {
+      craftMedkit();
+    } else if (e.code === "KeyV") {
+      craftSilencer();
+    } else if (e.code === "KeyB") {
+      craftMine();
+    } else if (e.code === "KeyX") {
+      if (player.grabbedBy) {
+        if (player.shivs > 0) {
+          player.shivs--;
+          damageEnemy(player.grabbedBy, 140, false, null);
+          player.grabbedBy = null;
+          sfx("enemy_die", player.x, player.y);
+          showBanner("ESCAPOU DO AGARRÃO COM A FACA SHIV!");
+        } else {
+          showBanner("SEM FACA SHIV! CRIE COM [X] (1 SUPRIMENTO + 1 PEÇA)");
+        }
+      } else {
+        craftShiv();
+      }
+    } else if (e.code === "KeyN") {
+      musicEnabled = !musicEnabled;
+      document.getElementById("musicMenuBtn").textContent = `MÚSICA MIDI: ${musicEnabled ? "ON" : "OFF"}`;
+      showBanner(musicEnabled ? "TRILHA METAL MIDI ATIVADA" : "TRILHA METAL MIDI MUTADA");
+    } else if (e.code === "KeyM") {
+      minimapZoom = minimapZoom === 4 ? 3 : minimapZoom === 3 ? 0 : 4;
+    } else if (e.code === "Tab") {
+      e.preventDefault();
+      automapOpen = !automapOpen;
+    }
+  });
+
+  window.addEventListener("keyup", e => {
+    keys[e.code] = false;
+  });
+
+  checkSavedGame();
+  bootAttractPreview();
+})();
+</script>
+</body>
+</html>
